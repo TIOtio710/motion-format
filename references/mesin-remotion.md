@@ -5,8 +5,8 @@
 Satu video = satu proyek di `remotion-templates/proyek/<nama>/` dengan `scene.ts` (yang kamu edit),
 `kata.json`, `assets/audio/`, `assets/gambar/`. `mf.py baru` menyalin gaya ke sana dan mendaftarkannya di
 `src/proyek/daftar.ts`. Remotion memanggil `buat(m)` sekali (membuat canvas/three.js/DOM), lalu **untuk tiap
-frame** menggeser timeline GSAP ke `t = frame/30` dan memanggil `frame(t)`. Hasilnya sama persis dengan mesin
-HTML lama (PSNR 36–52 dB terhadap versi HTML di semua gaya).
+frame** menggeser timeline GSAP ke `t = frame/30` dan memanggil `frame(t)`. Hasilnya setara mesin
+HTML lama (PSNR 42–52 dB terhadap versi HTML di semua gaya). Render selalu `concurrency=1` (config): frame paralel pada Chrome sistem bisa kehilangan subtitle.
 - Pratinjau: `python3 scripts/mf.py studio <proyek>` (Remotion Studio, ada penggeser waktu).
 - Potret cek: `mf.py potret <proyek> --t 1,4` → `lembar.jpg` + daftar error JS.
 - Render: `mf.py render <proyek> [--sampai 8]` → MP4 bersuara (suara dicampur ffmpeg, loudness ±-15 LUFS).
@@ -99,7 +99,7 @@ paralel**; scene yang bergantung urutan akan beda dari pratinjau.
 Taruh di `remotion-templates/proyek/<proyek>/assets/gambar/` (folder proyek = folder publik Remotion). Muat lewat `muat()`:
 ```js
 import {staticFile} from 'remotion';
-const muatGambar = src => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => { console.warn('gambar hilang:', src); r(null); }; i.src = staticFile(src); });
+const muatGambar = src => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => { console.warn('[mf] gambar hilang:', src); r(null); }; i.src = staticFile(src); });
 // muat: () => muatGambar('assets/gambar/produk.png').then(i => FOTO = i)
 ```
 Gambar hilang → `null` (peringatan, render tetap jalan); gambar AI diperlakukan sama.

@@ -45,7 +45,7 @@ export const sejarah3d: Gaya = {
    ===================================================================================== */
 
 /* ============ [0] NASKAH & WAKTU ============ */
-// Nanti diganti kata.js dari `mf.py kata` (format sama). Kata kunci berwarna aksen ada di SCENE.sub.kunci.
+// Nanti diganti kata.json dari `mf.py kata` (format sama). Kata kunci berwarna aksen ada di SCENE.sub.kunci.
 const KATA = [
   {w:'Tahun',t0:.6,t1:.95},{w:'1405,',t0:1.0,t1:1.75},
   {w:'lebih',t0:2.15,t1:2.4},{w:'dari',t0:2.43,t1:2.6},{w:'300',t0:2.64,t1:3.15},{w:'kapal',t0:3.2,t1:3.55},

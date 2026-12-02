@@ -82,11 +82,10 @@
 - Jangan menaruh SFX setiap kali label muncul. Lebih jarang lebih baik.
 
 ## Cara membangun
-1. Buat proyek. `mf.py baru` otomatis ikut menyalin `daratan-50m.ts` ke folder proyek; perintah `cp` di bawah hanya perlu bila file itu terhapus atau proyek dibuat dari `--dasar 2d/3d`:
+1. Buat proyek. `mf.py baru` otomatis ikut menyalin `daratan-50m.ts` ke folder proyek; bila terhapus, salin lagi dari `remotion-templates/src/gaya/peta-relief/daratan-50m.ts`:
    ```bash
-   MF_PORT=9444 python3 <folder-skill>/scripts/mf.py baru <proyek> --dasar peta-relief
-   cp "<folder-skill>/assets/gaya/peta-relief/daratan-50m.ts" "<proyek>/"
-   MF_PORT=9444 python3 <folder-skill>/scripts/mf.py potret <proyek>
+   python3 <folder-skill>/scripts/mf.py baru <proyek> --dasar peta-relief
+   python3 <folder-skill>/scripts/mf.py potret <proyek>
    ```
    Kalau file ini tidak ada, layar menampilkan pesan "daratan-50m.ts belum ada" dan `potret` mencetak error. File 275 KB, berisi seluruh dunia, cukup disalin sekali per proyek.
 2. **Peta bagian scene.ts** (lihat komentar kepala):

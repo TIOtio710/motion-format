@@ -11,8 +11,9 @@ const FPS = 30;
 // Rencana audio untuk mf.py: bangun scene di elemen lepas (tanpa dipasang) hanya bila diminta lewat props.rencana.
 const rencanaAudio = (gaya: Gaya, kata: Kata[] | undefined, kueri: string) => {
   const host = document.createElement('div');
+  host.innerHTML = gaya.body;
   const m = buatMesin(host, {rasio: gaya.rasio, kata, kueri});
-  try { host.innerHTML = gaya.body; return gaya.buat(m).audio ?? null; } finally { m.bersihkan(); }
+  try { return gaya.buat(m).audio ?? null; } finally { m.bersihkan(); }
 };
 const komposisi = (id: string, gaya: Gaya, kata?: Kata[], kueri0 = '') => {
   const [w, h] = UKURAN[gaya.rasio];

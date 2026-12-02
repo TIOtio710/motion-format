@@ -125,7 +125,7 @@ Cahaya **bukan** dikunci di kode. `sinarKuat`, `mekar`, `noda`, `vin`, `surya`, 
 
 ## Cara membangun
 1. `python3 scripts/mf.py baru <proyek> --dasar dunia-2d`. Semua kode inline, tanpa file data.
-2. Atur tiga tombol di blok `[1]`. Di browser, `mf.py baru <proyek> --dasar dunia-2d --kueri "v=anime&s=siang&diagram=1"` menampilkan kombinasi lain. `mf.py potret` tidak meneruskan `?`, jadi untuk memotret ubah nilai bawaannya di `[1]`.
+2. Atur tiga tombol di blok `[1]`. Kombinasi lain dipilih saat membuat proyek: `mf.py baru <proyek> --dasar dunia-2d --kueri "v=anime&s=siang&diagram=1"`; `potret` dan `render` otomatis memakainya. Mengganti kombinasi setelahnya: ubah nilai bawaan `q.get('v')` / `q.get('s')` di blok `[1]` pada `scene.ts`.
 3. **Cari blok lewat penandanya** (`/* ==== [6] DAFTAR DUNIA`), jangan lewat nomor baris:
    - `[1]` tombol · `[2]` PALET · `[3]` warna & noise · `[4]` tekstur & kuas (`cat()`, `gumpal()`, `bantu()`, `pendar()` …)
    - `[5]` bentuk generik + `GAMBAR[jenis]` · **`[6]` DAFTAR DUNIA** (bagian yang diganti) · `[7]` kamera

@@ -6,11 +6,11 @@ Butuh: Python 3.8+, Node 18+ (npm install di remotion-templates/), Chrome/Brave/
   python3 mf.py baru <proyek> [--rasio 9:16|16:9|1:1|4:5] [--dasar <id-gaya>|2d|3d] [--judul "..."] [--kueri "v=noir"]
   python3 mf.py potret <proyek> [--t 0.3,1.5,4] [--n 9]      foto beberapa detik + lembar.jpg + cek error
   python3 mf.py kata <proyek>                                waktu tiap kata VO -> kata.json (untuk subtitle)
-  python3 mf.py render <proyek> [--sampai 8] [--fps 30] [--tanpa-audio] [--out nama.mp4]
+  python3 mf.py render <proyek> [--sampai 8] [--tanpa-audio] [--out nama.mp4]
   python3 mf.py cadangan <proyek> ["catatan"]   ·   riwayat <proyek>   ·   pulihkan <proyek> [nomor]
   python3 mf.py studio <proyek>                              buka Remotion Studio untuk pratinjau
 
-<proyek> = nama (folder remotion-templates/proyek/<nama>/) atau path folder proyek.
+<proyek> = nama proyek (folder remotion-templates/proyek/<nama>/).
 Env opsional: CHROME=/path/chrome, FFMPEG=/path/ffmpeg, MF_RT=/path/remotion-templates.
 """
 import argparse, datetime, json, os, pathlib, re, shutil, subprocess, sys, tempfile, unicodedata
@@ -46,6 +46,8 @@ def proyek_dari(arg):
     if os.sep not in str(arg) and '/' not in str(arg):
         p = PROYEK_DIR / slug(arg)
     p = p.resolve()
+    if p.parent != PROYEK_DIR.resolve():
+        sys.exit(f'Proyek harus berada di {PROYEK_DIR} (id komposisi = nama folder). Pakai nama proyek, bukan path lain: {p}')
     if not (p / 'scene.ts').exists():
         sys.exit(f'Proyek tidak ada: {p} (butuh scene.ts). Buat dulu: mf.py baru <nama> --dasar <gaya>')
     return p
@@ -64,8 +66,8 @@ def baca_dur(p):
 
 def kueri_proyek(p):
     d = (RT / 'src' / 'proyek' / 'daftar.ts').read_text(encoding='utf-8')
-    m = re.search(rf"id: '{re.escape(p.name)}'[^}}]*kueri: '([^']*)'", d)
-    return m.group(1) if m else ''
+    m = re.search(rf"id: '{re.escape(p.name)}'[^\n]*?kueri: (\"(?:[^\"\\\\]|\\\\.)*\")", d)
+    return json.loads(m.group(1)) if m else ''
 
 
 def rencana(p):
@@ -78,7 +80,8 @@ def rencana(p):
 
 def galat_konsol(teks):
     """Baris galat JS dari log verbose Remotion (abaikan noise Chrome)."""
-    return sorted({l.strip() for l in teks.splitlines() if l.startswith('[Tab') and re.search(r'\b\w*Error\b', l)})
+    return sorted({l.strip() for l in teks.splitlines()
+                   if l.startswith('[Tab') and (re.search(r'\b\w*Error\b', l) or '[mf]' in l or 'Failed to load resource' in l)})
 
 
 # ---------------------------------------------------------------- baru
@@ -88,6 +91,8 @@ def cmd_baru(a):
     if (p / 'scene.ts').exists():
         sys.exit(f'{p}/scene.ts sudah ada (proyek "{nama}" sudah ada). Pakai nama lain, atau hapus folder itu dulu.')
     dasar = ALIAS_DASAR.get(a.dasar, a.dasar)
+    if (RT / 'src' / 'gaya' / nama).exists():
+        sys.exit(f'Nama "{nama}" dipakai gaya bawaan (id komposisi bentrok). Pakai nama lain.')
     src = RT / 'src' / 'gaya' / dasar
     if not (src / 'scene.ts').exists():
         ada = sorted(d.name for d in (RT / 'src' / 'gaya').iterdir() if (d / 'scene.ts').exists())
@@ -110,10 +115,13 @@ def cmd_baru(a):
     daftar = RT / 'src' / 'proyek' / 'daftar.ts'
     d = daftar.read_text(encoding='utf-8')
     ident = nama.replace('-', '_')
-    d = d.replace('// @IMPOR-SELESAI', f"import {{gaya as g_{ident}}} from '../../proyek/{nama}/scene';\nimport k_{ident} from '../../proyek/{nama}/kata.json';\n// @IMPOR-SELESAI")
-    kueri = f", kueri: '{a.kueri}'" if a.kueri else ''
-    d = d.replace('  // @DAFTAR-SELESAI', f"  {{id: '{nama}', gaya: g_{ident}, kata: k_{ident}{kueri}}},\n  // @DAFTAR-SELESAI")
-    daftar.write_text(d, encoding='utf-8')
+    if '// @IMPOR-SELESAI' not in d or '  // @DAFTAR-SELESAI' not in d:
+        sys.exit(f'{daftar}: penanda @IMPOR-SELESAI / @DAFTAR-SELESAI hilang; proyek tidak bisa didaftarkan.')
+    if f"id: '{nama}'" not in d:                      # sudah terdaftar (folder pernah dihapus) = jangan dobel
+        d = d.replace('// @IMPOR-SELESAI', f"import {{gaya as g_{ident}}} from '../../proyek/{nama}/scene';\nimport k_{ident} from '../../proyek/{nama}/kata.json';\n// @IMPOR-SELESAI")
+        kueri = f", kueri: {json.dumps(a.kueri)}" if a.kueri else ''
+        d = d.replace('  // @DAFTAR-SELESAI', f"  {{id: '{nama}', gaya: g_{ident}, kata: k_{ident}{kueri}}},\n  // @DAFTAR-SELESAI")
+        daftar.write_text(d, encoding='utf-8')
     print(f'proyek dibuat: {p}\n  scene.ts dari gaya/{dasar} · rasio {a.rasio}\n  pratinjau: python3 scripts/mf.py studio {nama}')
 
 
@@ -218,6 +226,8 @@ def cmd_kata(a):
             print(f'  ! {v["src"]} tidak punya "teks", dilewati (subtitle butuh teks VO).')
             continue
         f = p / v['src']
+        if not f.exists():
+            sys.exit(f'Berkas VO tidak ada: {f}')
         tot = durasi_audio(ff, f)
         mulai, akhir, jeda = bagian_bicara(ff, f, tot)
         kata = teks.split()
@@ -322,7 +332,7 @@ def cmd_render(a):
     dur = rc['dur']
     if a.sampai:
         dur = min(dur, a.sampai)
-    n = int(round(dur * a.fps))
+    n = max(1, int(round(dur * FPS)))
     nama = a.out or (p.name + ('-cek' if a.sampai else '') + '.mp4')
     out = pathlib.Path(nama) if os.path.isabs(nama) else p / nama
     sunyi, mix = p / '.video-sunyi.mp4', p / '.mix.m4a'
@@ -340,6 +350,7 @@ def cmd_render(a):
     galat = galat_konsol(r.stdout + r.stderr)
     if galat:
         print('   ! error halaman selama render:', '; '.join(galat[:5]))
+        sys.exit(1)
     print('[2/3] campur audio')
     plan = rc.get('audio')
     ada = bool(plan) and not a.tanpa_audio and campur_audio(p, plan, dur, mix, ff)
@@ -423,7 +434,7 @@ def main():
     po = sp.add_parser('potret'); po.add_argument('proyek'); po.add_argument('--t', default=''); po.add_argument('--n', type=int, default=9)
     po.set_defaults(f=cmd_potret)
     k = sp.add_parser('kata'); k.add_argument('proyek'); k.set_defaults(f=cmd_kata)
-    re_ = sp.add_parser('render'); re_.add_argument('proyek'); re_.add_argument('--fps', type=int, default=FPS)
+    re_ = sp.add_parser('render'); re_.add_argument('proyek')
     re_.add_argument('--sampai', type=float, default=0); re_.add_argument('--out', default=''); re_.add_argument('--tanpa-audio', action='store_true')
     re_.set_defaults(f=cmd_render)
     c = sp.add_parser('cadangan'); c.add_argument('proyek'); c.add_argument('catatan', nargs='?', default=''); c.set_defaults(f=cmd_cadangan)

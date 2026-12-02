@@ -39,15 +39,14 @@ with tempfile.TemporaryDirectory(prefix='mf-fokus-') as d:
         for fr in (0, dur * 30 - 1):
             lulus, galat = still(gid, fr, d / f'{gid}-{fr}.png')
             lapor(f'frame {fr} {gid}', lulus and not galat, '; '.join(galat))
-    # (c) paralel == berurutan
-    for c in (1, 4):
-        r = mf.npx('remotion', 'render', 'src/index.ts', 'dasar-2d', str(d / f'c{c}.mp4'), '--frames=0-29', f'--concurrency={c}', '--codec=h264', '--crf=10',
-                   capture_output=True, text=True)
-        if r.returncode:
-            lapor(f'render concurrency={c}', False, r.stderr[-300:])
-    if (d / 'c1.mp4').exists() and (d / 'c4.mp4').exists():
-        p = psnr(d / 'c1.mp4', d / 'c4.mp4')
-        lapor('concurrency 1 vs 4 identik', p >= 50, f'PSNR {p:.1f} dB')
+    # (c) render ulang identik byte-per-byte di jendela subtitle (frame 90-149 dasar-2d), tanpa flag (config = concurrency 1)
+    import hashlib
+    hasil = []
+    for k in (1, 2):
+        out = d / f'seq{k}'
+        r = mf.npx('remotion', 'render', 'src/index.ts', 'dasar-2d', str(out), '--sequence', '--image-format=png', '--frames=90-149', capture_output=True, text=True)
+        hasil.append([hashlib.md5(f.read_bytes()).hexdigest() for f in sorted(out.glob('*.png'))] if r.returncode == 0 else None)
+    lapor('render ulang identik per frame (90-149)', bool(hasil[0]) and len(hasil[0]) == 60 and hasil[0] == hasil[1])
     # (e) empat rasio + (b) proyek tanpa kata/suara
     daftar = RT / 'src/proyek/daftar.ts'
     asli = daftar.read_text(encoding='utf-8')

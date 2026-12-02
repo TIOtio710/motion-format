@@ -1,13 +1,13 @@
 import type {Gaya, SceneDef} from '../../mesin';
 
 // Contoh adegan 2D (8 detik). Port dari assets/mesin/contoh-2d.html — pola yang dipakai semua adegan 2D Motion Format.
-const DUR = 8;
+const DUR = 8;   // ubah juga `dur: 8` di bawah (mf.py membaca angka literalnya)
 
 export const dasar2d: Gaya = {
   id: 'dasar-2d',
   judul: 'Contoh adegan 2D',
   rasio: '9:16',
-  dur: DUR,
+  dur: 8,
   fontUrls: ['https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&display=swap'],
   css: `
 #stage{background:#1b1430}
@@ -50,7 +50,7 @@ export const dasar2d: Gaya = {
     const L1 = label({x: W / 2 + 90, y: H * .6 - 60, dx: 170, dy: -220, teks: 'cahaya merah', warna: '#FFC857'});
 
     return {
-      dur: DUR,
+      dur: 8,
       // Contoh waktu kata. Di proyek nyata: hapus baris ini, jalankan `mf.py kata <proyek>` setelah VO ada.
       kata: [{w:'Saat',t0:3.0,t1:3.3},{w:'matahari',t0:3.3,t1:3.8},{w:'rendah,',t0:3.8,t1:4.3},{w:'cahaya',t0:4.6,t1:5.0},{w:'biru',t0:5.0,t1:5.3},
              {w:'tersebar',t0:5.3,t1:5.8},{w:'habis.',t0:5.8,t1:6.4},{w:'Tinggal',t0:6.6,t1:6.95},{w:'merahnya.',t0:6.95,t1:7.6}],

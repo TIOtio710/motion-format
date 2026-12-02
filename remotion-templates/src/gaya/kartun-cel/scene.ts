@@ -35,7 +35,7 @@ export const kartunCel: Gaya = {
      1. PALET & TOKOH ....... warna dunia + warna tiap tokoh            <- ganti per video
      2. ALAT CEL ............ cel() gradien 3 nada bertepi keras, isi(), kapsul(), ik()
      3. TOKOH ............... tokoh(ctx,{x,y,s,arah,pose,ekspresi,warna,bicara,t,lapis,raih,pegang}) + POSE + EKSPRESI + kunci()
-     4. MULUT ............... bukaMulut(t,siapa): dari window.AMPLOP (amplop.js) atau sinus per suku kata
+     4. MULUT ............... bukaMulut(t,siapa): dari window.AMPLOP (amplop.json) atau sinus per suku kata
      5. KAMERA .............. KAM keyframe + pasang(ctx,cam,kedalaman) = paralaks berlapis
      6. LATAR ............... luar jendela (langit/awan/bukit/pohon, tanpa garis) + dinding dapur + meja
      7. ALAT PERAGA TOPIK ... bawang, pisau, gas, lensa sel           <- GANTI untuk topik baru
@@ -218,7 +218,7 @@ function kepala(c,wr,e,t,bc,b0,hh){
   isi(c,putar([[-.14*w,-.06*h],[.14*w,-.06*h],[.14*w,.06*h],[-.14*w,.06*h]],[.62*w,-.72*h],-.5),[wr.jepit,wr.jepit,'#E08A12'],4);}
 
 /* == 4. MULUT ========================================================================
-   Dengan VO: amplop.js berisi window.AMPLOP={A:[{fps:30,mulai:0.4,nilai:[0..1,...]},...],B:[...]} — satu entri per file VO
+   Dengan VO: amplop.json berisi {A:[{fps:30,mulai:0.4,nilai:[0..1,...]},...],B:[...]} — satu entri per file VO
    (dibuat skrip ffmpeg di resep; 'mulai' = detik file itu diputar di SCENE.audio.vo).
    Tanpa VO: mulut buka-tutup sinus sebanyak suku kata tiap kata di KATA. Diatur 15 fps (patah-patah ala kartun). */
 function bukaMulut(t,siapa='A'){const tq=Math.floor(t*15)/15,A=window.AMPLOP&&window.AMPLOP[siapa];
@@ -424,7 +424,7 @@ const LAB=label({x:640,y:900,dx:-170,dy:-190,teks:'gas iritan',warna:P.gas[1],uk
 const ANK={};
 const SCENE={
   dur:9.6,
-  // contoh waktu kata; proyek nyata: hapus, pakai kata.js dari `mf.py kata` (lalu koreksi) — tambahkan s:'B' untuk tokoh kedua
+  // contoh waktu kata; proyek nyata: hapus, pakai kata.json dari `mf.py kata` (lalu koreksi) — tambahkan s:'B' untuk tokoh kedua
   kata:[{w:'Aduh...',t0:2.05,t1:2.5},{w:'kok',t0:2.62,t1:2.78},{w:'mataku',t0:2.78,t1:3.15},{w:'perih?!',t0:3.15,t1:3.6},
         {w:'Pisau',t0:4.55,t1:4.95},{w:'memecah',t0:4.95,t1:5.45},{w:'sel',t0:5.45,t1:5.65},{w:'bawang.',t0:5.65,t1:6.15},
         {w:'Isinya',t0:6.35,t1:6.75},{w:'bercampur,',t0:6.75,t1:7.3},{w:'lalu',t0:7.4,t1:7.6},{w:'jadi',t0:7.6,t1:7.8},

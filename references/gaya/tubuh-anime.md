@@ -129,7 +129,7 @@ Gambar organ dari belakang ke depan, karena urutan panggilan `organ()` = urutan 
 
 **Banyak adegan.** Buat satu fungsi gambar per adegan (`adeganHook(t,C)`, `adeganPenampang(t,C)` …). Di `frame(t)`, pilih adegan dengan `seg(t,a,b)`. Saat pindah adegan, gambar dua adegan sekaligus selama 0,4–0,8 dtk dan campur dengan `globalAlpha`, sambil kamera terus maju (zoom menembus). Simpan semua waktu di satu objek `B={hook:[0,2.5],utuh:[2.5,6],…}` supaya gampang digeser setelah VO jadi.
 
-**Subtitle** memakai `SCENE.sub` bawaan mesin (`gaya:'pil'`, kata belum diucapkan otomatis redup). CSS di HEAD hanya menyamakan warna pil dengan gaya. **Label** diatur di `LAB` (`p` = titik organ, `kiri` = sisi pil, `y` = baris di layar).
+**Subtitle** memakai `SCENE.sub` bawaan mesin (`gaya:'pil'`, kata belum diucapkan otomatis redup). Field `css` hanya menyamakan warna pil dengan gaya. **Label** diatur di `LAB` (`p` = titik organ, `kiri` = sisi pil, `y` = baris di layar).
 
 ## Gambar uji adegan 1
 

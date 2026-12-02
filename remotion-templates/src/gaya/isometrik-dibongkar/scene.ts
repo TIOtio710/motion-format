@@ -426,7 +426,7 @@ function sudutTabung(t){let a=0;for(let s=0;s<t;s+=1/60){const d=Math.min(1/60,t
 
 /* ---------- 9. SCENE ---------- */
 const SCENE={dur:10,
-  // contoh waktu kata (nanti diganti kata.js hasil `mf.py kata` dari VO sungguhan)
+  // contoh waktu kata (nanti diganti kata.json hasil `mf.py kata` dari VO sungguhan)
   kata:[['Gimana',.35,.7],['mesin',.75,1.0],['cuci',1.05,1.3],['memeras',1.35,1.8],['baju?',1.85,2.4],['Kita',4.3,4.5],['belah',4.55,4.9],['mesinnya.',4.95,5.6],
     ['Tabung',7.0,7.35],['diputar',7.4,7.8],['kencang,',7.85,8.3],['air',8.45,8.65],['terlempar',8.7,9.1],['keluar.',9.15,9.7]].map(([w,t0,t1])=>({w,t0,t1})),
   sub:{font:"900 66px 'Overpass'",warna:'#ffffff',aksen:PAL.tb,y:.755,maks:4,kunci:['memeras','belah','terlempar','kencang']},

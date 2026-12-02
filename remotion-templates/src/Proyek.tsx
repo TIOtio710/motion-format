@@ -1,5 +1,5 @@
 import {useEffect, useLayoutEffect, useRef, useState} from 'react';
-import {Audio, continueRender, delayRender, Sequence, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
+import {Audio, cancelRender, continueRender, delayRender, Sequence, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
 import {buatMesin, UKURAN, type Gaya, type Kata, type Mesin, type SceneDef} from './mesin';
 
 // CSS dasar dari core.html (kelas teks per kata, kotak panggung).
@@ -14,7 +14,7 @@ const muatFont = (urls: string[]) =>
     const l = document.createElement('link');
     l.rel = 'stylesheet'; l.href = href;
     l.onload = () => ok();
-    l.onerror = () => { console.warn('font gagal dimuat:', href); ok(); };
+    l.onerror = () => { console.warn('[mf] font gagal dimuat:', href); ok(); };
     document.head.appendChild(l);
   })));
 
@@ -34,20 +34,20 @@ export const Proyek: React.FC<{gaya: Gaya; kata?: Kata[]; kueri?: string}> = ({g
     let batal = false;
     (async () => {
       await muatFont(gaya.fontUrls);
+      if (batal) return;
       const m = buatMesin(el, {rasio: gaya.rasio, kata, kueri});
       const sc = gaya.buat(m);
-      if (Math.abs(sc.dur - gaya.dur) > 1e-6) console.warn(`${gaya.id}: scene.dur (${sc.dur}) ≠ gaya.dur (${gaya.dur})`);
+      if (Math.abs(sc.dur - gaya.dur) > 1e-6) throw new Error(`[mf] ${gaya.id}: scene.dur (${sc.dur}) ≠ gaya.dur (${gaya.dur}); samakan keduanya`);
       if (sc.build) sc.build(m.tl);
       m.tl.set({}, {}, sc.dur);
       m.subSiapkan(sc.sub, sc.kata?.length ? sc.kata : kata);
-      await Promise.all([document.fonts.ready, sc.muat ? Promise.resolve(sc.muat()).catch((e) => console.warn('muat gagal:', e)) : null]);
+      await Promise.all([document.fonts.ready, sc.muat ? Promise.resolve(sc.muat()).catch((e) => console.warn('[mf] muat gagal:', e)) : null]);
       await new Promise((r) => setTimeout(r, 80));
       if (batal) { m.bersihkan(); return; }
       st.current = {m, sc};
       setAudio(sc.audio);
       setSiap(true);
-      continueRender(h);
-    })().catch((e) => { console.error(e); continueRender(h); });
+    })().catch((e) => { console.error(e); cancelRender(e); }).finally(() => continueRender(h));
     return () => { batal = true; st.current?.m.bersihkan(); st.current = null; setSiap(false); };
   }, [gaya, kata, kueri]);
 
@@ -61,12 +61,12 @@ export const Proyek: React.FC<{gaya: Gaya; kata?: Kata[]; kueri?: string}> = ({g
       m.subFrame(t);
       m.grainFrame(t);
       if (sc.siap) await sc.siap(t);
-    })().catch((e) => console.error(e)).finally(() => continueRender(h));
+    })().catch((e) => { console.error(e); cancelRender(e); }).finally(() => continueRender(h));
   }, [frame, siap, fps]);
 
   const klip = (src: string, at: number, vol: number, key: string) => (
     <Sequence key={key} from={Math.round(at * fps)} layout="none">
-      <Audio src={staticFile(src)} volume={vol} onError={() => console.warn('audio hilang:', src)} />
+      <Audio src={staticFile(src)} volume={vol} onError={() => console.warn('[mf] audio hilang:', src)} />
     </Sequence>
   );
   return (
