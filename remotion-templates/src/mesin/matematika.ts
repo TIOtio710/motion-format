@@ -1,4 +1,4 @@
-// Disalin persis dari assets/mesin/core.html ("matematika kecil"). Semua gerak = fungsi dari t.
+// Disalin persis dari legacy/assets/mesin/core.html ("matematika kecil"). Semua gerak = fungsi dari t.
 export const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
 export const clamp = (x: number, a = 0, b = 1) => Math.max(a, Math.min(b, x));
 export const sstep = (a: number, b: number, x: number) => {

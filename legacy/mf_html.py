@@ -16,7 +16,7 @@ Env opsional: CHROME=/path/chrome, FFMPEG=/path/ffmpeg, MF_PORT=9333.
 """
 import argparse, base64, datetime, json, os, pathlib, platform, re, shutil, socket, struct, subprocess, sys, tempfile, time, urllib.request
 
-SKILL = pathlib.Path(__file__).resolve().parent.parent
+SKILL = pathlib.Path(__file__).resolve().parent   # folder legacy/
 MESIN = SKILL / 'assets' / 'mesin'
 GAYA = SKILL / 'assets' / 'gaya'
 RASIO = {'9:16': (1080, 1920), '16:9': (1920, 1080), '1:1': (1080, 1080), '4:5': (1080, 1350)}

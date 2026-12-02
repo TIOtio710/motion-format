@@ -1,4 +1,4 @@
-// @ts-nocheck — port mekanis dari assets/gaya/isometrik-dibongkar/scene.html (kode gambar utuh; lihat docs/superpowers/specs).
+// @ts-nocheck — port mekanis dari legacy/assets/gaya/isometrik-dibongkar/scene.html (kode gambar utuh; lihat docs/superpowers/specs).
 import type {Gaya, SceneDef} from '../../mesin';
 import * as THREE from 'three';
 

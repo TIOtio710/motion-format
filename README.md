@@ -59,7 +59,7 @@ motion-format/
   references/              aturan video, mesin Remotion, suara, revisi, racik gaya, resep tiap gaya
   remotion-templates/      mesin Remotion: src/mesin, src/gaya/<gaya>/scene.ts, proyek/<video>/
   scripts/mf.py            alat kerja proyek (baru, potret, kata, render, studio, cadangan)
-  legacy/                  mesin HTML lama (tidak dipakai skill)
+  legacy/                  mesin HTML lama (assets/, mf_html.py; hanya dipakai bandingkan.py)
 ```
 
 ## Lisensi

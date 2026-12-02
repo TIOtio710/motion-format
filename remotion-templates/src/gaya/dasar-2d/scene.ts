@@ -1,6 +1,6 @@
 import type {Gaya, SceneDef} from '../../mesin';
 
-// Contoh adegan 2D (8 detik). Port dari assets/mesin/contoh-2d.html — pola yang dipakai semua adegan 2D Motion Format.
+// Contoh adegan 2D (8 detik). Port dari legacy/assets/mesin/contoh-2d.html — pola yang dipakai semua adegan 2D Motion Format.
 const DUR = 8;   // ubah juga `dur: 8` di bawah (mf.py membaca angka literalnya)
 
 export const dasar2d: Gaya = {

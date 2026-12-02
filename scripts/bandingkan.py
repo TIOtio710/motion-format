@@ -9,7 +9,7 @@ Cetak PSNR (dB) per detik; keluar 1 bila ada yang di bawah --min. Detik bawaan d
 import argparse, pathlib, re, subprocess, sys, tempfile
 
 AKAR = pathlib.Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(AKAR / 'scripts'))
+sys.path.insert(0, str(AKAR / 'legacy'))
 import mf_html as mf  # noqa: E402
 
 FPS = 30

@@ -1,7 +1,7 @@
 import {describe, expect, it} from 'vitest';
 import {E, clamp, hash, lerp, nz, rng, seg, sstep} from './matematika';
 
-// Nilai harapan dihasilkan dari rumus asli assets/mesin/core.html (dijalankan di node).
+// Nilai harapan dihasilkan dari rumus asli legacy/assets/mesin/core.html (dijalankan di node).
 describe('matematika mesin = core.html', () => {
   it('easing', () => {
     expect(E.io(0.25)).toBeCloseTo(0.0625, 12);

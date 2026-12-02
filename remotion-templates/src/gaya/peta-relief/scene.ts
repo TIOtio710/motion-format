@@ -1,4 +1,4 @@
-// @ts-nocheck — port mekanis dari assets/gaya/peta-relief/scene.html (kode gambar utuh; lihat docs/superpowers/specs).
+// @ts-nocheck — port mekanis dari legacy/assets/gaya/peta-relief/scene.html (kode gambar utuh; lihat docs/superpowers/specs).
 import type {Gaya, SceneDef} from '../../mesin';
 import {DARATAN} from './daratan-50m';
 import * as THREE from 'three';
@@ -44,14 +44,14 @@ export const petaRelief: Gaya = {
 <div class="kick" id="kick2">SUMATRA · MALAYSIA · SINGAPURA<span class="ln"></span></div>
 <div id="judul">SELAT MALAKA</div>
 <div id="hit"><div class="cap">KAPAL LEWAT</div><div class="num"><span id="nv">0</span></div><div class="ket">setiap tahun</div></div>
-<div id="galat">File <b>daratan-50m.js</b> belum ada di folder proyek.<br>Salin dari assets/gaya/peta-relief/ (lihat resep).</div>`,
+<div id="galat">File <b>daratan-50m.js</b> belum ada di folder proyek.<br>Salin dari legacy/assets/gaya/peta-relief/ (lihat resep).</div>`,
   buat(m): SceneDef {
     const {W,H,RASIO,TEGAK,AMAN,host,q,kataProyek,$,$$,mk,svgEl,kanvas,lerp,clamp,sstep,seg,E,nz,rng,hash,wIn,wOut,W8,SUB,label,MFlabel,grainOn,grainFrame} = m;
     return (() => {
 /* =====================================================================================
    GAYA · PETA RELIEF SINEMATIK — contoh pembuka "Selat Malaka: jalur kapal tersibuk" (9 dtk)
    Butuh file data daratan-50m.js DI FOLDER PROYEK (garis pantai Natural Earth, domain publik):
-     cp "<folder-skill>/assets/gaya/peta-relief/daratan-50m.js" <proyek>/      (mf.py baru hanya menyalin scene.html)
+     cp "<folder-skill>/legacy/assets/gaya/peta-relief/daratan-50m.js" <proyek>/      (mf.py baru hanya menyalin scene.html)
    Aman untuk 9:16 dan 16:9 (kanvas ikut W×H, teks ikut AMAN). Panggang ±0,5–1 dtk saat muat; 1 frame ±0,1 dtk.
    Peta isi file ini:
    [A] TOPIK   — wilayah relief, punggung gunung, gunung api, paparan dangkal, jalur, titik label.
@@ -404,7 +404,7 @@ const SCENE = {
   audio: {vo: [], sfx: [], music: null},
   muat() {
     const DAR = bacaDaratan();
-    if (!DAR) { $('#galat').style.display = 'block'; __errs.push('daratan-50m.js tidak ditemukan di folder proyek (salin dari assets/gaya/peta-relief/)'); return; }
+    if (!DAR) { $('#galat').style.display = 'block'; __errs.push('daratan-50m.js tidak ditemukan di folder proyek (salin dari legacy/assets/gaya/peta-relief/)'); return; }
     panggang(DAR); siapkanGL(DAR); G.siap = true; grainOn(.16);
   },
   build(tl) {

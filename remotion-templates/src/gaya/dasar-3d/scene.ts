@@ -1,4 +1,4 @@
-// @ts-nocheck — port mekanis dari assets/gaya/dasar-3d/scene.html (kode gambar utuh; lihat docs/superpowers/specs).
+// @ts-nocheck — port mekanis dari legacy/assets/gaya/dasar-3d/scene.html (kode gambar utuh; lihat docs/superpowers/specs).
 import type {Gaya, SceneDef} from '../../mesin';
 import * as THREE from 'three';
 
@@ -23,7 +23,7 @@ export const dasar3d: Gaya = {
    - Warna hex -> C('#hex') (sudah dikonversi ke linear). Tone mapping ACES + sRGB output.
    - Cahaya terarah + bayangan nyata + kabut. Kamera SELALU bergerak, dihitung dari t.
    - Tekstur prosedural dibuat SEKALI dengan canvas (teksturKanvas). Tidak ada aset luar wajib.
-   - Untuk gaya khusus (isometrik dibongkar, sejarah sinematik) mulai dari assets/gaya/<id>/scene.html. */
+   - Untuk gaya khusus (isometrik dibongkar, sejarah sinematik) mulai dari legacy/assets/gaya/<id>/scene.html. */
 const C = h => new THREE.Color(h).convertSRGBToLinear(), V = (x, y, z) => new THREE.Vector3(x, y, z), DEG = Math.PI / 180;
 const REN = new THREE.WebGLRenderer({antialias: true, preserveDrawingBuffer: true});
 REN.setPixelRatio(1); REN.setSize(W, H); REN.domElement.id = 'gl'; $('#stage').prepend(REN.domElement);
