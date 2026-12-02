@@ -5,16 +5,22 @@
     "studio": "remotion studio src/index.ts",
     "render:kata": "remotion render src/index.ts KataKinetik out/kata-kinetik.mp4",
     "render:tips": "remotion render src/index.ts DaftarTips out/daftar-tips.mp4",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
   },
   "dependencies": {
     "@remotion/cli": "4.0.290",
+    "gsap": "^3.12.5",
     "react": "18.3.1",
     "react-dom": "18.3.1",
-    "remotion": "4.0.290"
+    "remotion": "4.0.290",
+    "three": "^0.128.0"
   },
   "devDependencies": {
     "@types/react": "18.3.12",
-    "typescript": "5.6.3"
+    "@types/three": "^0.128.0",
+    "jsdom": "^31.0.1",
+    "typescript": "5.6.3",
+    "vitest": "^5.1.2"
   }
 }
