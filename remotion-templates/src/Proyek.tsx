@@ -18,7 +18,7 @@ const muatFont = (urls: string[]) =>
     document.head.appendChild(l);
   })));
 
-export const Proyek: React.FC<{gaya: Gaya; kata?: Kata[]; varian?: string}> = ({gaya, kata, varian}) => {
+export const Proyek: React.FC<{gaya: Gaya; kata?: Kata[]; kueri?: string}> = ({gaya, kata, kueri}) => {
   const frame = useCurrentFrame();
   const {fps} = useVideoConfig();
   const host = useRef<HTMLDivElement>(null);
@@ -34,8 +34,8 @@ export const Proyek: React.FC<{gaya: Gaya; kata?: Kata[]; varian?: string}> = ({
     let batal = false;
     (async () => {
       await muatFont(gaya.fontUrls);
-      const m = buatMesin(el, {rasio: gaya.rasio, kata});
-      const sc = gaya.buat(m, {varian});
+      const m = buatMesin(el, {rasio: gaya.rasio, kata, kueri});
+      const sc = gaya.buat(m);
       if (Math.abs(sc.dur - gaya.dur) > 1e-6) console.warn(`${gaya.id}: scene.dur (${sc.dur}) ≠ gaya.dur (${gaya.dur})`);
       if (sc.build) sc.build(m.tl);
       m.tl.set({}, {}, sc.dur);
@@ -49,7 +49,7 @@ export const Proyek: React.FC<{gaya: Gaya; kata?: Kata[]; varian?: string}> = ({
       continueRender(h);
     })().catch((e) => { console.error(e); continueRender(h); });
     return () => { batal = true; st.current?.m.bersihkan(); st.current = null; setSiap(false); };
-  }, [gaya, kata, varian]);
+  }, [gaya, kata, kueri]);
 
   useEffect(() => {
     if (!siap || !st.current) return;

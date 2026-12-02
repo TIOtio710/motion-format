@@ -20,7 +20,7 @@ function split(el: any): HTMLElement[] {
   })(el);
   return out;
 }
-const W8 = (el: any): HTMLElement[] => el._w || (el._w = split(el));
+export const W8 = (el: any): HTMLElement[] => el._w || (el._w = split(el));
 
 type Tl = gsap.core.Timeline;
 export type OpsiTeks = {y?: number; x?: number; b?: number; d?: number; st?: number; sy?: number; ease?: string};

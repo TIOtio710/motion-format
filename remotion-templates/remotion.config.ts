@@ -12,3 +12,6 @@ const KANDIDAT = [
 ];
 const ada = KANDIDAT.find((p) => p && existsSync(p));
 if (ada) Config.setBrowserExecutable(ada);
+
+// three.js (gaya 3D) butuh WebGL; 'angle' memakai GPU Mac. Render 3D: tambahkan --concurrency=1 (lihat mf.py).
+Config.setChromiumOpenGlRenderer('angle');

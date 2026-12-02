@@ -62,5 +62,5 @@ export function buatSub({box, W, H, TEGAK, aman, mk}: Deps) {
       });
     });
   }
-  return {siapkan, frame, fontCfg: () => cfg?.font};
+  return {siapkan, frame, fontCfg: () => cfg?.font, get frasa() { return frasa; }};
 }

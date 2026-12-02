@@ -7,10 +7,11 @@ import {PROYEK} from './proyek/daftar';
 import {UKURAN, type Gaya, type Kata} from './mesin';
 
 const FPS = 30;
+// Komposisi menerima prop `kueri` (mis. "v=noir&s=senja") — pengganti ?v=noir di mesin HTML lama.
 const komposisi = (id: string, gaya: Gaya, kata?: Kata[]) => {
   const [w, h] = UKURAN[gaya.rasio];
-  const Komp = () => <Proyek gaya={gaya} kata={kata} />;
-  return <Composition key={id} id={id} component={Komp} width={w} height={h} fps={FPS} durationInFrames={Math.max(1, Math.round(gaya.dur * FPS))} />;
+  const Komp = ({kueri}: {kueri?: string}) => <Proyek gaya={gaya} kata={kata} kueri={kueri} />;
+  return <Composition key={id} id={id} component={Komp} width={w} height={h} fps={FPS} defaultProps={{kueri: ''}} durationInFrames={Math.max(1, Math.round(gaya.dur * FPS))} />;
 };
 
 // Template teks 9:16 (1080x1920, 30 fps) + gaya bawaan + proyek.

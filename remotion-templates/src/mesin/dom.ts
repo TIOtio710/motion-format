@@ -1,6 +1,7 @@
 // Perkakas DOM/SVG/canvas yang bekerja pada elemen host (bukan document).
 export function buatDom(host: HTMLElement, W: number, H: number) {
-  const $ = (s: string, r: ParentNode = host) => r.querySelector(s) as any;
+  // host = #stage: `$('#stage')` harus mengembalikan host sendiri (di core.html #stage adalah pembungkus).
+  const $ = (s: string, r: ParentNode = host) => ((r === host && host.matches(s) ? host : r.querySelector(s)) as any);
   const $$ = (s: string, r: ParentNode = host) => [...r.querySelectorAll(s)] as any[];
   const mk = (tag: string, cls?: string, parent?: HTMLElement | null, html?: string | null) => {
     const e = document.createElement(tag);
