@@ -1,0 +1,14 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "plus jakarta sans",
+        "createdAt": "2026-12-02T12:06:53.300Z",
+        "reason": "Agent decision: font is verbatim from the promo-produk style recipe being ported; changing it would alter the motion look the user asked to preserve."
+      }
+    ]
+  }
+}
