@@ -61,12 +61,12 @@ Font yang sudah dipakai seri kami (hindari): Italiana, Aboreto, Federo, Della Re
 - **SFX:** satu bunyi singkat per momen, diletakkan di **jeda VO** (cari jeda dengan `silencedetect`). Jangan ada SFX beruntun, dan jangan menimpa kata. Vol 0,25–0,55. Contoh: dentum rendah saat judul, whoosh saat crane, kayu berderit (kapal), shimmer saat sinar-x. Loop ambience (ombak/angin) vol 0,08–0,14.
 
 ## Cara membangun
-Mulai dengan: `MF_PORT=<port> python3 scripts/mf.py baru <proyek> --dasar sejarah-3d`. Contohnya adalah pembuka 10 dtk "Armada Cheng Ho 1405". Semuanya inline, tanpa file data. Peta bagian di `scene.html` (cari `[n]`):
+Mulai dengan: python3 scripts/mf.py baru <proyek> --dasar sejarah-3d`. Contohnya adalah pembuka 10 dtk "Armada Cheng Ho 1405". Semuanya inline, tanpa file data. Peta bagian di `scene.ts` (cari `[n]`):
 
 | Bagian | Isi | Untuk topik baru |
 |---|---|---|
-| [0] NASKAH & WAKTU | `KATA`, `kt('kata')`, `MOMEN` | ganti dengan kata.js; semua momen diturunkan dari kata |
-| [1] PALET & FONT | `PAL`, `FONT`, `ARAH_MATAHARI` | ganti; ubah juga link Google Fonts di @HEAD |
+| [0] NASKAH & WAKTU | `KATA`, `kt('kata')`, `MOMEN` | ganti dengan kata.json; semua momen diturunkan dari kata |
+| [1] PALET & FONT | `PAL`, `FONT`, `ARAH_MATAHARI` | ganti; ubah juga link Google Fonts di css/fontUrls |
 | [2] RENDERER + PASCA | HalfFloat, bloom, god-ray, `AKHIR` | jarang diubah; atur `ex/bl/tilt` di `gambar()` |
 | [3] KABUT & LANGIT | `UK` (kepadatan `uKd`, tinggi `uKh`), langit shader | sesuaikan pekat & warna |
 | [4] LAUT | shader gelombang, kilau, buih di lambung | topik darat: ganti dengan tanah (lihat potongan B) |
@@ -120,7 +120,7 @@ Sasaran kamera dinaikkan (y ±20, bukan pusat lambung) supaya kapal duduk di ten
 **F. Subtitle ikut objek.** `SCENE.sub.y = () => ({x: W/2, y: subY})`, dengan `subY = clamp(proyeksi titik garis-air terbawah + 150, .6H, AMAN.bawah - 70)`.
 
 ## Gambar uji adegan 1 (sebelum suara)
-Jalankan `MF_PORT=<port> python3 scripts/mf.py potret <proyek> --t 0.3,1.5,<detik objek utuh>`, lalu buka `lembar.jpg`. Ketiga potret wajib menunjukkan:
+Jalankan python3 scripts/mf.py potret <proyek> --t 0.3,1.5,<detik objek utuh>`, lalu buka `lembar.jpg`. Ketiga potret wajib menunjukkan:
 1. **0,3 dtk (hook):** kamera rendah dengan lapisan depan (ombak/rumput/kabut). Objek boleh terpotong tapi jelas benda apa. Cahaya satu arah: ada sisi gelap dan ada kabut di belakang objek.
 2. **1,5 dtk:** judul serif besar terbaca di atas selubung gelap, tanpa kotak. Subtitle kata pertama di dekat objek dan di dalam zona aman.
 3. **Objek utuh:** seluruh objek masuk bingkai tegak dengan detail yang bisa dihitung (jendela, tali, pagar, papan), lapisan kabut/latar di belakangnya, dan label titik+garis yang menunjuk benda nyata.

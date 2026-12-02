@@ -97,7 +97,7 @@ MF_PORT=9333 python3 scripts/mf.py baru proyek-paru --dasar tubuh-anime
 MF_PORT=9333 python3 scripts/mf.py potret proyek-paru --t 0.3,1.5,5
 ```
 
-Peta `scene.html` contoh (cari judul `== N.` di dalam file):
+Peta `scene.ts` contoh (cari judul `== N.` di dalam file):
 1. **PALET**: warna organ, langit, awan, partikel. Ganti di sini dulu.
 2. **LATAR LANGIT**: `awanSprite()` dan daftar `AWAN` = [sprite, x, y, kecepatan, lapis]. Biasanya tidak perlu diubah.
 3. **KUAS ANIME**: `band() organ() pipa() kilau() bintang()`. Jangan dibongkar, cukup dipanggil.
@@ -155,7 +155,6 @@ Sebelum membuat suara, kirim 3 potret (`--t 0.3,1.5,5`). Wajib terlihat:
 | Subtitle menutupi organ atau label | Organ di atas y ±1420. Bila adegan butuh bagian bawah, pindahkan subtitle ke atas (`y:.15`) khusus adegan itu |
 | Kanvas mendadak kosong di render | Path dengan ratusan busur + `filter: blur` membebani GPU. Batasi ±150 titik per path |
 | `SyntaxError` di `-(x/s)**2` | Tulis `-((x/s)**2)` |
-| Halaman tidak pernah siap, error aneh `null.style` | Ada tulisan penanda bagian (at-HEAD/at-BODY/at-SCRIPT) di komentar sebelum penanda aslinya, dan perakit memotong di kemunculan pertama. Jangan tulis penanda di komentar |
 | Label & chip terlalu kecil di HP, atau pil label menimpa organ | Label 46 px, chip 50 px; susun pil di celah kosong (baris di atas organ / sisi kosong), hanya garisnya yang masuk ke organ |
 | Fakta terlalu pasti | Pakai "sekitar", "ratusan juta", "diperkirakan" bila sumbernya rentang (mis. alveolus ±274–790 juta → "ratusan juta"). Tanpa klaim medis, tanpa "kamu sakit…" |
 

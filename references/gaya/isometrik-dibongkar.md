@@ -2,7 +2,7 @@
 
 > Benda sehari-hari dilihat dari pojok atas seperti maket, lalu kamera menyelam lewat lingkaran zoom, bendanya dibelah dengan bidang lurus, dan cara kerjanya mengalir sebagai cahaya. Rasanya seperti "anatomi mesin" yang rapi dan tenang. Seri asli kami: mesin jet, kincir angin, PLTA, lift, roda kereta, baterai HP, kompor gas, kapal selam, rice cooker, dan meter air PDAM, semua 9:16 dengan pola "jauh → zoom → bongkar → belah → cara kerja".
 
-Contoh siap pakai: `assets/gaya/isometrik-dibongkar/scene.html` (10 dtk, "Gimana mesin cuci memeras baju?").
+Contoh siap pakai: `remotion-templates/src/gaya/isometrik-dibongkar/scene.ts` (10 dtk, "Gimana mesin cuci memeras baju?").
 
 ## Cocok untuk · tidak cocok untuk
 **Cocok:** cara kerja benda & mesin (mesin cuci, kulkas, dispenser, pompa air, kipas, printer, kunci pintu, pembangkit), isi bangunan/infrastruktur (saluran, gardu, menara), penjelasan produk fisik, "apa yang terjadi di dalam …".
@@ -62,10 +62,10 @@ Di contoh, ganti `const PAL=GAYA_ISO.teal` ke salah satu set ini (warna aliran 3
 
 **Aksen = warna yang diminta murid.** Kuning `#FFC35A` hanya bawaan. Bila murid minta "1 aksen biru es", isi `aks` DAN `alir`/`alir3d`/`tb` dengan keluarga biru es itu (mis. `#9FE3FF` / `#2FB4F0`), dan ganti kuning `ta` (jejak, angka rpm) ke putih `#FFFFFF` supaya tetap satu aksen.
 
-Ganti font = ganti link Google Fonts di `@HEAD` + variabel CSS `--fj`/`--fm` + `SCENE.sub.font`. Hal lain yang boleh digeser: arah pojok kamera (45° atau 49°, atau dari pojok kiri −45° bila benda menghadap kanan), warna lantai/dinding dunia sesuai tempat, warna penampang (asal tetap hangat dan beda dari bahan luar), bentuk lingkaran zoom (lingkaran ↔ persegi membulat). Jangan ubah: kamera ortografik dunia, bidang potong lurus, aliran bercahaya, label tanpa kotak.
+Ganti font = ganti link Google Fonts di `css/fontUrls` + variabel CSS `--fj`/`--fm` + `SCENE.sub.font`. Hal lain yang boleh digeser: arah pojok kamera (45° atau 49°, atau dari pojok kiri −45° bila benda menghadap kanan), warna lantai/dinding dunia sesuai tempat, warna penampang (asal tetap hangat dan beda dari bahan luar), bentuk lingkaran zoom (lingkaran ↔ persegi membulat). Jangan ubah: kamera ortografik dunia, bidang potong lurus, aliran bercahaya, label tanpa kotak.
 
 ## Kerangka adegan Shorts 30–60 dtk
-Contoh 45 dtk. Tiap baris = satu kalimat VO; geser angka mengikuti `kata.js`.
+Contoh 45 dtk. Tiap baris = satu kalimat VO; geser angka mengikuti `kata.json`.
 
 | Detik | Adegan | Kamera | Isi |
 |---|---|---|---|
@@ -113,8 +113,8 @@ Nama bagian di VO = teks label. Angka di layar hanya yang pasti benar (mis. 1.00
 - **Dunia sekitar:** 6–10 benda pendukung bertema (keranjang anyam, ember, rak + botol tanpa merek, jemuran, tanaman pot, keset bergaris).
 
 ## Cara membangun
-1. `python3 scripts/mf.py baru <proyek> --dasar isometrik-dibongkar` → `scene.html` contoh mesin cuci sudah jalan. `mf.py potret <proyek>` untuk melihat.
-2. Peta `scene.html` (urutan bagian di file): **0 PALET** · **0b MODE** (`MODE`, `LEPAS`) · **8 WAKTU** (semua detik penting di satu objek) · **1 ALAT 3D** (`C`, `bhn`, `tutupM`, `pasang`, `kotak`, `bubut`, `bubutZ`, `selang`, `batang`, `lapisDinding`, `Pegas`, `petaPantul`, `rendererBaru`) · **2 TEKSTUR** canvas · **3 BENDA** `mesinCuci(par,klip)` · **4 DUNIA** (blok berlapis, `dinding()`, perabot) · **5 STUDIO** (lampu, bayangan kontak, bidang potong bercahaya, butir & strip aliran) · **6 KAMERA** `KD_KUNCI`, `KM_KUNCI` · **7 LABEL** `tanda()` · **9 SCENE**.
+1. `python3 scripts/mf.py baru <proyek> --dasar isometrik-dibongkar` → `scene.ts` contoh mesin cuci sudah jalan. `mf.py potret <proyek>` untuk melihat.
+2. Peta `scene.ts` (urutan bagian di file): **0 PALET** · **0b MODE** (`MODE`, `LEPAS`) · **8 WAKTU** (semua detik penting di satu objek) · **1 ALAT 3D** (`C`, `bhn`, `tutupM`, `pasang`, `kotak`, `bubut`, `bubutZ`, `selang`, `batang`, `lapisDinding`, `Pegas`, `petaPantul`, `rendererBaru`) · **2 TEKSTUR** canvas · **3 BENDA** `mesinCuci(par,klip)` · **4 DUNIA** (blok berlapis, `dinding()`, perabot) · **5 STUDIO** (lampu, bayangan kontak, bidang potong bercahaya, butir & strip aliran) · **6 KAMERA** `KD_KUNCI`, `KM_KUNCI` · **7 LABEL** `tanda()` · **9 SCENE**.
 3. Ganti topik:
    - tulis `bendaku(par,klip)` dengan pola yang sama; contoh memanggilnya untuk dunia (`klip` hanya true di mode ortho) dan studio (`klip=true`); `BENDA` menunjuk benda yang dibelah;
    - satuan 1 = 10 cm, lantai y=0, depan = +z (bidang potong membuang z > `POT.constant`);

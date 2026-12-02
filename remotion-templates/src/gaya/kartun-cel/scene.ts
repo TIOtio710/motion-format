@@ -1,5 +1,6 @@
 // @ts-nocheck — port mekanis dari assets/gaya/kartun-cel/scene.html (kode gambar utuh; lihat docs/superpowers/specs).
 import type {Gaya, SceneDef} from '../../mesin';
+import {staticFile} from 'remotion';
 
 
 export const kartunCel: Gaya = {
@@ -430,7 +431,8 @@ const SCENE={
         {w:'gas',t0:7.8,t1:8.1},{w:'yang',t0:8.1,t1:8.25},{w:'menyengat',t0:8.25,t1:8.7},{w:'mata.',t0:8.7,t1:9.1}],
   sub:{gaya:'mati',font:"800 56px 'Kanit'"},             // subtitle bawaan dimatikan: balon kata yang jadi subtitle
   audio:{vo:[],sfx:[],music:null},
-  muat(){return Promise.all([document.fonts.load("800 40px Kanit"),document.fonts.load("40px 'Dela Gothic One'")]).then(siapkanBalon);},
+  muat(){return Promise.all([document.fonts.load("800 40px Kanit"),document.fonts.load("40px 'Dela Gothic One'"),
+    fetch(staticFile('amplop.json')).then(r=>r.ok?r.json():null).then(j=>{window.AMPLOP=j;}).catch(()=>{})]).then(siapkanBalon);},
   build(tl){const J=$('#judul');wIn(tl,J,.25,{y:90,st:.08,b:8,ease:'back.out(2.2)'});wOut(tl,J,3.25);},
   frame(t){const c=X,cam=kamera(t);c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,W,H);
     luarJendela(c,cam,t);dinding(c,cam,t);sinarMatahari(c,cam,t);

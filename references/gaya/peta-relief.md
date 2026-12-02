@@ -9,7 +9,7 @@
 - **Tidak cocok:** peta skala kota/jalan. Data yang dibawa skill adalah Natural Earth 1:50 juta. Selat, pulau besar, dan teluk aman. Pulau < ±8 km dan pelabuhan sempit tidak ada.
 
 ## Ciri wajib
-1. **Data nyata, bukan gambar tangan.** Garis pantai SELALU dari `daratan-50m.js` (Natural Earth, domain publik). Gunung, paparan dangkal, dan rute ditambahkan sebagai koordinat lon/lat, dan nilainya diperkirakan dengan jujur.
+1. **Data nyata, bukan gambar tangan.** Garis pantai SELALU dari `daratan-50m.ts` (Natural Earth, domain publik). Gunung, paparan dangkal, dan rute ditambahkan sebagai koordinat lon/lat, dan nilainya diperkirakan dengan jujur.
 2. **Kamera terbang terus, tidak pernah diam.** Pola baku: bola dunia berputar → kamera menukik → menembus awan (awan bertekstur kelabu-biru dengan bagian gelap + dip ke biru laut gelap; **tidak boleh kilatan putih**) → peta relief tegak-lurus (lihat dari atas) → crane turun menjadi miring 40–50°, menyusuri objek. Gunakan field of view 30° (lensa panjang = terasa "dokumenter"). Kunci kamera dihaluskan Catmull-Rom.
 3. **Cahaya sore dari barat daya.** Matahari rendah (`MATAHARI=[-.55,.62,.56]`). Bayangan bukit + bayangan jatuh + AO dipanggang sekali. Relief dilebih-lebihkan ±15–20×, dan lereng untuk bayangan dipertajam ×2,2 supaya pegunungan "terbaca" di HP.
 4. **Palet dasar "siang tropis":**
@@ -82,14 +82,14 @@
 - Jangan menaruh SFX setiap kali label muncul. Lebih jarang lebih baik.
 
 ## Cara membangun
-1. Buat proyek. `mf.py baru` otomatis ikut menyalin `daratan-50m.js` ke folder proyek; perintah `cp` di bawah hanya perlu bila file itu terhapus atau proyek dibuat dari `--dasar 2d/3d`:
+1. Buat proyek. `mf.py baru` otomatis ikut menyalin `daratan-50m.ts` ke folder proyek; perintah `cp` di bawah hanya perlu bila file itu terhapus atau proyek dibuat dari `--dasar 2d/3d`:
    ```bash
    MF_PORT=9444 python3 <folder-skill>/scripts/mf.py baru <proyek> --dasar peta-relief
-   cp "<folder-skill>/assets/gaya/peta-relief/daratan-50m.js" "<proyek>/"
+   cp "<folder-skill>/assets/gaya/peta-relief/daratan-50m.ts" "<proyek>/"
    MF_PORT=9444 python3 <folder-skill>/scripts/mf.py potret <proyek>
    ```
-   Kalau file ini tidak ada, layar menampilkan pesan "daratan-50m.js belum ada" dan `potret` mencetak error. File 275 KB, berisi seluruh dunia, cukup disalin sekali per proyek.
-2. **Peta bagian scene.html** (lihat komentar kepala):
+   Kalau file ini tidak ada, layar menampilkan pesan "daratan-50m.ts belum ada" dan `potret` mencetak error. File 275 KB, berisi seluruh dunia, cukup disalin sekali per proyek.
+2. **Peta bagian scene.ts** (lihat komentar kepala):
    - **[A] TOPIK** adalah bagian yang hampir selalu diganti:
      - `WIL` = kotak relief. Maksimal ±15°×15°, dan `ppd` 80–110 (GW×GH ≤ 2,5 juta piksel supaya panggang < 1 dtk).
      - `PUNGGUNG` = garis pegunungan `[titik, tinggi m, lebar °]`; `GUNUNG` = `[lon, lat, tinggi m]`.
@@ -98,7 +98,7 @@
    - **[B]** baca data + noise + jarak. **[C]** panggang. **[D]/[E]** three.js. Bagian-bagian ini jarang disentuh.
    - **[F] KAMERA:** ganti `KB` (bola) dan `KM` (medan).
    - **[G]** rute, kapal, dan awan. **[H]** teks, waktu, subtitle, dan `frame(t)`.
-   - Teks tetap di `@BODY`: kicker, judul, nama wilayah, penghitung.
+   - Teks tetap di `body`: kicker, judul, nama wilayah, penghitung.
 3. **Topik baru, urutannya:**
    1. Isi `WIL`.
    2. Lihat dari atas dulu dengan `KM` sementara `[[0, lonTengah, latTengah, 26, 0, 89.5],[9, …sama…]]`, lalu potret. Pastikan bentuk pulau benar.
@@ -107,7 +107,7 @@
    5. Pasang teks dan waktu.
 4. **Cek titik di darat/laut** sebelum memasang gunung atau kapal (data 1:50 jt bisa meleset 1–5 km):
    ```js
-   // di konsol index.html?debug=1 :
+   // di konsol browser Remotion Studio (`mf.py studio`) atau lewat sementara `console.log` di scene.ts :
    [[101.26,-1.7],[103.8,1.15]].map(([lo,la]) => tinggiDi(lo,la) > 0 ? 'darat' : 'laut')
    ```
 5. **Pola penting (sudah ada di contoh, tinggal pakai):**
@@ -122,7 +122,7 @@
    - Warna peta diubah di objek `WARNA`.
    - Untuk efek "muka laut turun": tambahkan uniform level di shader medan, lalu warnai piksel dengan `kedalaman < level` sebagai daratan baru. Tinggi laut sudah tersimpan di `hm` saat panggang (negatif = kedalaman).
 6. **Bujur di lintang tinggi** sudah dikoreksi `KX = cos(lintang tengah)`. Eropa/Jepang tidak gepeng.
-7. Ukuran: scene.html ±43 KB. Satu frame dirender ±0,05–0,15 dtk. Panggang ±0,5–1 dtk saat halaman dibuka.
+7. Ukuran: scene.ts ±43 KB. Satu frame dirender ±0,05–0,15 dtk. Panggang ±0,5–1 dtk saat halaman dibuka.
 
 ## Gambar uji adegan 1 (wajib dicek sebelum lanjut ke suara)
 Jalankan `mf.py potret <proyek> --t 0.6,1.5,3.0,6.0,<akhir>`, buka `lembar.jpg`, lalu periksa:
@@ -148,7 +148,7 @@ Jalankan `mf.py potret <proyek> --t 0.6,1.5,3.0,6.0,<akhir>`, buka `lembar.jpg`,
 - **Pulau kecil hilang atau titik gunung api tampil di laut** (data skala kecil) → cek dengan `tinggiDi()`, geser titik ke darat terdekat, dan jangan menyebut nama pulau yang tidak terlihat.
 - **Garis lurus melintang di bola** (cincin melewati garis 180°, misalnya Fiji dan Chukotka) → cincin diputus bila loncatan bujur > 180° (sudah ada di `teksturBola`).
 - **Tepi kotak relief tampak sebagai pinggir terpotong** → ada laut luar raksasa + kabut. Bila masih tampak, kecilkan `jarak` atau naikkan `miring`, atau perluas `WIL`.
-- **Halaman "tidak pernah siap" tanpa error** → ada error di `frame(0)` yang tertelan janji (promise). Buka index.html, lalu di konsol jalankan `MF.seek(0)` untuk melihat pesannya. Contoh kasus: fungsi menggambar yang mengembalikan `undefined` di detik 0.
+- **Halaman "tidak pernah siap" tanpa error** → ada error di `frame(0)` yang tertelan janji (promise). Jalankan `mf.py potret <proyek> --t 0` — galat JS tercetak di akhir; atau buka `mf.py studio <proyek>` dan lihat konsol. Contoh kasus: fungsi menggambar yang mengembalikan `undefined` di detik 0.
 - **Label wilayah keluar layar / menabrak judul** → `tempel()` menjepit x ke `AMAN`. Pilih jangkar label di daratan yang terlihat pada detik label itu muncul, bukan di pusat pulau.
 - **Subtitle menimpa label** → slot dipilih otomatis oleh `slotSub()`. Kalau masih menimpa, tambahkan titik penghalang di `halangan(t)` (jangkar label baru + detik munculnya), atau ubah daftar `SLOT`. Slot dihitung sekali untuk semua frasa, jadi hasil render selalu sama.
 - **Subtitle pakai kotak gelap** → dilarang di seri ini. Keterbacaan dari bayangan teks + scrim gradasi di atas dan di bawah.

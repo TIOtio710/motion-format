@@ -4,16 +4,16 @@ description: Bikin video motion graphic lewat chat dengan alur kerja Motion Form
 license: Lisensi Pembeli Motion Format (lihat LICENSE)
 metadata:
   author: Motion Format
-  version: "2.0.0"
-  updated: "2026-11-08"
+  version: "2.1.0"
+  updated: "2026-12-02"
 ---
 
 # Motion Format v2 — video lewat chat, dengan alur kerja Motion Format
 
 Skill ini adalah cara kerja tim Motion Format membuat konten: dari satu pertanyaan atau satu
 produk, sampai video MP4 bersuara yang siap diunggah. Semua resep gaya di sini diambil dari seri
-konten yang benar-benar kami produksi. Video dibangun sebagai halaman web yang bergerak
-(HTML + canvas/three.js + GSAP), lalu dirender frame demi frame jadi MP4.
+konten yang benar-benar kami produksi. Video dibangun sebagai komposisi **Remotion** (canvas/three.js + GSAP
+di dalam React), lalu dirender frame demi frame jadi MP4.
 
 ## 1. Siapa yang kamu bantu
 
@@ -33,8 +33,8 @@ User umumnya **pemula**: bukan programmer, bukan animator. Mereka mengarahkan le
 | 2 | **Gaya** — pakai gaya yang disebut, atau tawarkan 3 | `gaya.md` | user setuju |
 | 3 | **Gambar uji adegan 1** — tanpa suara | 3 potret adegan 1 | user setuju |
 | 4 | **Naskah per adegan** | `naskah.md` | user setuju |
-| 5 | **Suara** — tes adegan 1 dulu, lalu semua | `assets/audio/*.mp3`, `kata.js` | user dengar tes |
-| 6 | **Bangun semua adegan** mengikuti waktu suara | `scene.html` | cek sendiri via lembar |
+| 5 | **Suara** — tes adegan 1 dulu, lalu semua | `assets/audio/*.mp3`, `kata.json` | user dengar tes |
+| 6 | **Bangun semua adegan** mengikuti waktu suara | `scene.ts` | cek sendiri via lembar |
 | 7 | **Pratinjau & revisi 1 kalimat** (selalu cadangan dulu) | versi baru | user puas |
 | 8 | **Render** — cek 8 detik, lalu penuh | `<proyek>.mp4` | — |
 
@@ -79,7 +79,7 @@ bila gaya belum disebut. Jangan bertanya bertubi-tubi.
 ### Langkah 3 — Gambar uji adegan 1
 
 1. `python3 <skill>/scripts/mf.py baru <proyek> --dasar <id-gaya> --rasio 9:16` (atau `--dasar 2d`
-   / `3d` untuk gaya racikan). Ganti isi contoh dengan topik user: objek, warna, teks.
+   / `3d` untuk gaya racikan). Proyek jadi di `remotion-templates/proyek/<proyek>/`. Ganti isi contoh dengan topik user: objek, warna, teks.
    Contoh adegan adalah **pola**, bukan templat isi: untuk topik lain, objek utama & dunianya
    biasanya ditulis ulang (pertahankan kerangka: renderer/kanvas, kamera, cahaya, teks, subtitle).
    Semua detik penting kumpulkan di satu objek `WAKTU` di atas, supaya mudah digeser nanti.
@@ -87,8 +87,8 @@ bila gaya belum disebut. Jangan bertanya bertubi-tubi.
 3. `python3 <skill>/scripts/mf.py potret <proyek> --t <detik>` — pakai detik yang disarankan bagian
    "Gambar uji" di resep gayanya (bila tidak ada: `0.5,3,7`) → baca `lembar.jpg` dengan Read,
    perbaiki sendiri sampai sesuai `gaya.md` dan resepnya.
-4. Tunjukkan ke user: sebutkan path lengkap `lembar.jpg` dalam tanda kutip (dan `index.html` untuk
-   dibuka di browser; di Mac bisa langsung `open "<path>"`),
+4. Tunjukkan ke user: sebutkan path lengkap `lembar.jpg` dalam tanda kutip (dan `mf.py studio <proyek>`
+   untuk menonton geraknya di Remotion Studio; di Mac bisa langsung `open "<path>"`),
    jelaskan 3 potretnya dalam 2–3 kalimat, tanya "lanjut, atau ada yang mau diubah?".
    Revisi di sini murah: belum ada suara.
 
@@ -107,7 +107,7 @@ generate. Simpan ke `assets/audio/`, isi `SCENE.audio.vo` lengkap dengan `teks`,
 
 ### Langkah 6 — Bangun semua adegan
 
-Waktu adegan diturunkan dari waktu suara (`kata.js` / durasi klip), bukan sebaliknya. Bangun
+Waktu adegan diturunkan dari waktu suara (`kata.json` / durasi klip), bukan sebaliknya. Bangun
 2–3 adegan, potret, baca lembar, perbaiki; ulangi. Sebelum menunjukkan ke user, lakukan satu
 putaran khusus **"detail lagi"** di adegan terlemah (tambah tekstur, lapisan, partikel, cahaya).
 Nol error JS (`mf.py potret` mencetaknya).
@@ -115,7 +115,7 @@ Nol error JS (`mf.py potret` mencetaknya).
 ### Langkah 7 — Revisi 1 kalimat
 
 Baca `references/revisi.md`. Selalu `mf.py cadangan <proyek> "<isi revisi>"` sebelum mengubah,
-ubah HANYA yang diminta, rakit, potret bagian yang berubah, laporkan singkat. "Balikin yang
+ubah HANYA yang diminta, potret bagian yang berubah, laporkan singkat. "Balikin yang
 tadi" → `mf.py pulihkan <proyek>`.
 
 ### Langkah 8 — Render
@@ -158,33 +158,34 @@ atau transisi, baca dokumen itu dan pakai templatnya. Bila tidak ada, buat dari 
 7. **Fakta di layar = fakta di naskah.** Tidak mengarang angka.
 8. **Semua gerak dihitung dari waktu `t`** (aturan mesin, lihat bawah).
 
-## 5. Mesin & alat (rincian di `references/mesin.md`)
+## 5. Mesin & alat (rincian di `references/mesin-remotion.md`)
 
-Folder proyek baku:
+Folder proyek baku (di dalam `remotion-templates/proyek/`):
 ```
 <proyek>/
-  scene.html     ← yang kamu edit (adegan, gaya, waktu)
-  index.html     ← hasil rakit (jangan diedit; dibuka di browser)
-  gaya.md  naskah.md  kata.js
-  assets/audio/  assets/gambar/
-  lembar.jpg  .potret/  .riwayat/
+  scene.ts       ← yang kamu edit (adegan, gaya, waktu, audio)
+  kata.json      ← waktu kata subtitle (dibuat mf.py kata)
+  gaya.md  naskah.md
+  assets/audio/  assets/gambar/      ← juga folder publik Remotion
+  lembar.jpg  .potret/  .riwayat/  <proyek>.mp4
 ```
-Perintah (`<skill>` = folder skill ini):
+Perintah (`<skill>` = folder skill ini; `<proyek>` = nama atau path folder):
 ```
-python3 <skill>/scripts/mf.py baru <proyek> --dasar <id-gaya|2d|3d> --rasio 9:16
-python3 <skill>/scripts/mf.py rakit <proyek>
+python3 <skill>/scripts/mf.py baru <proyek> --dasar <id-gaya|2d|3d> --rasio 9:16 [--kueri "v=noir"]
+python3 <skill>/scripts/mf.py studio <proyek>
 python3 <skill>/scripts/mf.py potret <proyek> [--t 0.5,3,7]
 python3 <skill>/scripts/mf.py kata <proyek>
 python3 <skill>/scripts/mf.py cadangan <proyek> "catatan"   ·   riwayat   ·   pulihkan [nomor]
 python3 <skill>/scripts/mf.py render <proyek> [--sampai 8]
 ```
-Butuh Python 3, Google Chrome, dan ffmpeg. Belum ada ffmpeg → Mac `brew install ffmpeg`,
+Butuh Python 3, Node 18+, Google Chrome (atau Brave/Edge), dan ffmpeg. Sekali di awal:
+`cd <skill>/remotion-templates && npm install`. Belum ada ffmpeg → Mac `brew install ffmpeg`,
 Windows `winget install Gyan.FFmpeg` (minta user menjalankannya bila kamu tidak bisa).
 
-**Aturan emas mesin:** `scene.html` mendefinisikan `const SCENE = {dur, frame(t), …}`. Setiap
+**Aturan emas mesin:** `scene.ts` mendefinisikan `const SCENE = {dur, frame(t), …}` di dalam `buat(m)`. Setiap
 posisi, warna, kamera, partikel dihitung dari `t`. Dilarang: `Date`, `performance.now`,
-`requestAnimationFrame`, `setTimeout`, `Math.random()` tanpa benih (pakai `rng(seed)`). Kalau
-dilanggar, MP4 berbeda dari pratinjau atau patah-patah.
+`requestAnimationFrame`, `setTimeout`, `Math.random()` tanpa benih (pakai `rng(seed)`). Remotion merender frame tidak berurutan dan paralel; kalau
+dilanggar, MP4 berbeda dari pratinjau.
 
 ## 6. Sebelum menyerahkan ke user
 
@@ -192,7 +193,7 @@ dilanggar, MP4 berbeda dari pratinjau atau patah-patah.
 - [ ] Hook bergerak sejak frame pertama; tidak ada adegan yang terasa slide
 - [ ] Teks & subtitle di zona aman, terbaca, ejaan benar, tidak menabrak objek penting
 - [ ] Suara: subtitle pas dengan ucapan; efek suara di jeda, tidak menutupi kata
-- [ ] `mf.py potret` tanpa error JS
+- [ ] `mf.py potret` tanpa error JS; `dur` di `gaya` dan `SCENE` sama
 - [ ] Render cek 8 detik ditonton user sebelum render penuh
 - [ ] Laporan ke user: path MP4, durasi, dan 1–2 hal yang mungkin ingin ia revisi
 

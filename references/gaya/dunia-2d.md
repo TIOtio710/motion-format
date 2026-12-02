@@ -2,7 +2,7 @@
 
 > Dunia 2D yang dilukis ulang setiap frame di canvas: berlapis-lapis, kaya tekstur dan cahaya (kabut, sinar dewa, pendar, butiran kertas), kamera tidak pernah diam. Contoh dari seri asli kami: "Kenapa seminggu 7 hari?" (manuskrip iluminasi emas), "Umur Bumi = 24 jam" (diorama kertas lightbox), "Kapal tanpa awak" (novel grafis noir), "Gua Kristal Naica" (anime dua suhu cahaya), "Danau Toba" (lanskap anime sinar dewa).
 
-Ini satu **keluarga** gaya dengan **tiga tombol** di blok `[1] PILIH GAYA` pada `scene.html`:
+Ini satu **keluarga** gaya dengan **tiga tombol** di blok `[1] PILIH GAYA` pada `scene.ts`:
 - `VARIAN`: cara melukis. Pilihannya `anime`, `noir`, `catair`, atau `ukiran`. Semuanya memakai kuas yang sama (`cat()`), tetapi cara melukisnya beda.
 - `SUASANA`: palet dan cahaya. Pilihan anime: `fajar`, `siang`, `malam`. Pilihan cat air: `pagi`, `siang`. Noir hanya `malam`, ukiran hanya `kertas`.
 - `DIAGRAM`: `true` untuk menampilkan contoh "diagram di dalam dunia" (topik sains).
@@ -125,7 +125,7 @@ Cahaya **bukan** dikunci di kode. `sinarKuat`, `mekar`, `noda`, `vin`, `surya`, 
 
 ## Cara membangun
 1. `python3 scripts/mf.py baru <proyek> --dasar dunia-2d`. Semua kode inline, tanpa file data.
-2. Atur tiga tombol di blok `[1]`. Di browser, `index.html?v=anime&s=siang&diagram=1` menampilkan kombinasi lain. `mf.py potret` tidak meneruskan `?`, jadi untuk memotret ubah nilai bawaannya di `[1]`.
+2. Atur tiga tombol di blok `[1]`. Di browser, `mf.py baru <proyek> --dasar dunia-2d --kueri "v=anime&s=siang&diagram=1"` menampilkan kombinasi lain. `mf.py potret` tidak meneruskan `?`, jadi untuk memotret ubah nilai bawaannya di `[1]`.
 3. **Cari blok lewat penandanya** (`/* ==== [6] DAFTAR DUNIA`), jangan lewat nomor baris:
    - `[1]` tombol · `[2]` PALET · `[3]` warna & noise · `[4]` tekstur & kuas (`cat()`, `gumpal()`, `bantu()`, `pendar()` …)
    - `[5]` bentuk generik + `GAMBAR[jenis]` · **`[6]` DAFTAR DUNIA** (bagian yang diganti) · `[7]` kamera

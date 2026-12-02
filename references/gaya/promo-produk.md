@@ -43,7 +43,7 @@
 ## Yang boleh berubah per video (tiga arah visual)
 | Arah | Brand yang cocok | Latar, cahaya, permukaan | Palet awal (ganti dgn brand) | Font | Tanda gerak |
 |---|---|---|---|---|---|
-| **Hangat lokal** (contoh `scene.html`) | kopi, makanan rumahan, kue, batik, kerajinan, warung | dinding terakota, sinar jendela nako + bayang daun, meja tegel kunci atau kayu jati, daun monstera kabur di depan | tua `#2A1A12` · krem `#F8EBD8` · aksen `#E2913A` · hijau `#3E6B4A` · emas `#FFD08A` | Caprasimo + Plus Jakarta Sans | lampu "menyala" saat produk muncul |
+| **Hangat lokal** (contoh `scene.ts`) | kopi, makanan rumahan, kue, batik, kerajinan, warung | dinding terakota, sinar jendela nako + bayang daun, meja tegel kunci atau kayu jati, daun monstera kabur di depan | tua `#2A1A12` · krem `#F8EBD8` · aksen `#E2913A` · hijau `#3E6B4A` · emas `#FFD08A` | Caprasimo + Plus Jakarta Sans | lampu "menyala" saat produk muncul |
 | **Bersih premium** | skincare, parfum, gadget, klinik, jasa profesional, SaaS B2B | studio putih hangat, podium silinder, sorot lembut + kaustik kaca/air, bayang tajam, kabut tipis | latar `#F4F1EC` · tinta `#1D1D1F` · perak `#C9CCD1` · aksen = brand | Instrument Serif + Onest | produk naik dari podium, kilau lambat panjang |
 | **Pop berani** | flash sale, snack, fashion anak muda, event, aplikasi konsumen | blok warna jenuh berganti di ketukan, halftone/garis miring, stiker, bayangan keras bergeser 18 px | kuning `#FFE14D` · magenta `#FF3D7F` · biru `#2D5BFF` · hitam `#141414` | Bagel Fat One + Sofia Sans Extra Condensed (angka) | produk memantul (squash & stretch), layar terbelah warna |
 
@@ -70,11 +70,11 @@ Aturan supaya tidak kembar antar video: ganti minimal 3 dari (palet, font, permu
 
 Variasi panjang:
 - **15 dtk:** cukup ganti satu baris `WAKTU = {hook:0, kunci:.5, buka:1.6, produk:2.2, bukti:5.5, tawar:8.5, cta:12, dur:15}` (semua detik lain di scene dihitung dari WAKTU).
-- **Flash sale 10 dtk** (pola contoh `scene.html`): hook 0–1,6 · produk + bukti 1,6–5 · harga 5–7,4 · CTA 7,4–9,6. Untuk flash sale murni, hook-nya angka diskon raksasa ("−35%") yang dihentak.
+- **Flash sale 10 dtk** (pola contoh `scene.ts`): hook 0–1,6 · produk + bukti 1,6–5 · harga 5–7,4 · CTA 7,4–9,6. Untuk flash sale murni, hook-nya angka diskon raksasa ("−35%") yang dihentak.
 - **60 dtk:** tambah "cara pakai/cara pesan" (3 langkah bernomor) dan testimoni kedua.
 - **Testimoni:** kutipan pelanggan = kalimat hook (per kata, kata kunci disorot), produk di belakangnya kabur, nama + kota di pil kecil, bintang menyala satu per satu.
 
-Naskah contoh (adegan pembuka di `scene.html`, tanpa VO, teks layar saja):
+Naskah contoh (adegan pembuka di `scene.ts`, tanpa VO, teks layar saja):
 | # | Yang terlihat | Teks layar | Detik |
 |---|---|---|---|
 | 1 | close-up gelas, es jatuh, cipratan, lampu dingin | Jam 2 siang, / masih **ngantuk?** | 0–1,6 |
@@ -110,15 +110,15 @@ Naskah contoh (adegan pembuka di `scene.html`, tanpa VO, teks layar saja):
 ## Cara membangun
 ```bash
 python3 scripts/mf.py baru <proyek> --dasar promo-produk     # salin contoh 9,6 dtk
-# isi BAGIAN 1 di @SCRIPT (MEREK, TEKS, PRODUK, PENAWARAN, LATAR, WAKTU) + variabel CSS di @HEAD
+# isi BAGIAN 1 di buat(m) (MEREK, TEKS, PRODUK, PENAWARAN, LATAR, WAKTU) + variabel CSS di css/fontUrls
 # foto murid (opsional): <proyek>/assets/gambar/produk.png (+ logo.png). Tanpa foto: PRODUK.bentuk
 python3 scripts/mf.py potret <proyek> --t 0.3,1.0,3.5         # cek, lalu lanjut
 ```
-Peta `scene.html` (judul bagian `== n.` di `@SCRIPT`):
+Peta `scene.ts` (judul bagian `== n.` di `buat(m)`):
 | Bagian | Isi | Yang diganti untuk produk baru |
 |---|---|---|
-| `@HEAD` CSS | variabel `--tua --krem --aksen --aksen2 --emas` di `#stage`, gaya teks, kartu, HP | warna brand, font (link Google Fonts) |
-| `@BODY` | wadah kosong; teks diisi dari `TEKS` oleh `isiTeks()` | tidak perlu diubah |
+| `css/fontUrls` CSS | variabel `--tua --krem --aksen --aksen2 --emas` di `#stage`, gaya teks, kartu, HP | warna brand, font (link Google Fonts) |
+| `body` | wadah kosong; teks diisi dari `TEKS` oleh `isiTeks()` | tidak perlu diubah |
 | 1. Isi | `MEREK`, `TEKS`, `PRODUK` {bentuk, hook, isi, tulisan, warna, titik}, `PENAWARAN`, `LATAR` {dingin, hangat, cahaya, meja}, `WAKTU`, `BOX` | **produk baru = ubah bagian ini saja** |
 | 3. Produk | `gelasKode` `kantongKode` `botolKode` `kotakKode`, `fotoProduk()`, `efekHook()` ('es' / 'remah' / 'kilau'), `kilau()` | hanya bila bentuk kemasan sangat lain |
 | 4. Latar & meja | `gambarLatar()` dinding + jendela nako + daun; `meja()` tegel/kayu | pola cahaya baru (kerai, lampu gantung) |
@@ -166,7 +166,7 @@ Ada yang gagal → perbaiki dulu. Nol error JS.
 - **Produk terbang tertutup HP** → salinan di `#cvUI` (z di atas HP) selama terbang, lalu serah-terima ke `#thumb` dalam 0,1 dtk.
 - **Tepi latar terlihat saat kamera bergeser/berputar** → kanvas latar lebih besar dari layar (contoh: 1240×2140 di −80/−110).
 - **Elemen muncul sebelum waktunya** → `fromTo` di `build()` langsung menerapkan keadaan awal; elemen yang awalnya terlihat beri `opacity:0` di CSS dan `immediateRender:false`.
-- **Foto tidak muncul** → nama file persis `assets/gambar/produk.png` (huruf kecil), PNG RGBA, buka `index.html` dari folder proyek.
+- **Foto tidak muncul** → nama file persis `assets/gambar/produk.png` (huruf kecil), PNG RGBA, taruh di `remotion-templates/proyek/<proyek>/assets/gambar/` (folder proyek = folder publik Remotion).
 
 ## Revisi cepat
 - "Teksnya kurang gede / kurang nendang" → semua ukuran teks ×1,3, kontur display 2→4 px, kata kunci masuk dari skala 3,2 (bukan 2,3), guncang kamera ×2, lalu potret ulang dan cek sisi label.

@@ -93,9 +93,9 @@ audio: {
   music: {src: 'assets/audio/musik.mp3', vol: .12}   // atau null
 }
 ```
-Lalu `mf.py kata <proyek>` → `kata.js` (perkiraan waktu tiap kata dari durasi & jeda suara,
+Lalu `mf.py kata <proyek>` → `kata.json` (perkiraan waktu tiap kata dari durasi & jeda suara,
 ±0,15 dtk). Turunkan waktu adegan dari kata kunci (`T('mesin')`, lihat `mesin.md`). Bila subtitle
-terasa mendahului/terlambat di satu tempat, koreksi angka di `kata.js` langsung.
+terasa mendahului/terlambat di satu tempat, koreksi angka di `kata.json` langsung.
 
 ## 7. Efek suara & musik
 
@@ -120,5 +120,5 @@ kata? → `mf.py render <proyek>`. Loudness dinormalkan otomatis ke ±-15 LUFS (
 - [ ] Perkiraan kredit disebut; 1 variasi per generate; adegan 1 dites dulu
 - [ ] Suara/id/model tercatat di `naskah.md`
 - [ ] Berkas di `assets/audio/` dengan nama baku, durasi diukur
-- [ ] `SCENE.audio.vo` punya `teks`; `kata.js` dibuat; subtitle pas
+- [ ] `SCENE.audio.vo` punya `teks`; `kata.json` dibuat; subtitle pas
 - [ ] Efek jarang, di jeda, tidak menutupi kata

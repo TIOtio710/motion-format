@@ -1,7 +1,13 @@
-# Skill Motion Format v2.0.0
+# Skill Motion Format v2.1.0
 
 Skill Claude untuk membuat video motion graphic lewat chat dengan alur kerja Motion Format:
 brief → gaya → gambar uji adegan 1 → naskah → suara → semua adegan → revisi → MP4.
+
+## Yang baru di v2.1
+
+- **Mesin sekarang Remotion.** Alur 8 langkah sama, tapi video dirender lewat Remotion (`remotion-templates/`). Hasil 7 gaya sama dengan versi HTML sebelumnya (dicek per frame).
+- `mf.py studio <proyek>` membuka Remotion Studio untuk pratinjau; proyek tersimpan di `remotion-templates/proyek/`.
+- Setelah pasang: `cd ~/.claude/skills/motion-format/remotion-templates && npm install` (sekali saja).
 
 ## Yang baru di v2
 
@@ -26,9 +32,9 @@ brief → gaya → gambar uji adegan 1 → naskah → suara → semua adegan →
    Sudah pernah clone? Perbarui dengan `git -C ~/.claude/skills/motion-format pull`.
    Tanpa git: di halaman repo klik **Code → Download ZIP**, ekstrak, lalu salin foldernya ke
    `~/.claude/skills/motion-format`.
-2. Mulai chat baru, lalu tanya: *"skill motion-format versi berapa yang aktif?"* → harus **2.0.0**.
+2. Mulai chat baru, lalu tanya: *"skill motion-format versi berapa yang aktif?"* → harus **2.1.0**.
 
-Butuh: Google Chrome, Python 3, dan ffmpeg (Mac: `brew install ffmpeg`, Windows:
+Butuh: Google Chrome (atau Brave/Edge), Python 3, Node 18+, dan ffmpeg (Mac: `brew install ffmpeg`, Windows:
 `winget install Gyan.FFmpeg`). Untuk suara: salah satu dari Fish Audio, HeyGen, atau Agen Arman (MCP professionals.ai) di Kustomisasi → Konektor. Arman hanya ada di project `professionals-ai`; di project lain, buat Agent voice cloning dengan model OmniVoice.
 
 > Punya skill lain untuk motion graphic yang terpasang bersamaan? Sebaiknya pakai salah satu saja,
@@ -50,10 +56,10 @@ semangat"*, *"balikin yang tadi"*.
 ```
 motion-format/
   SKILL.md                 alur kerja (dibaca Claude)
-  references/              aturan video, mesin, suara, revisi, racik gaya, resep tiap gaya
-  assets/mesin/            mesin adegan + contoh dasar 2D & 3D
-  assets/gaya/<gaya>/      contoh adegan tiap gaya
-  scripts/mf.py            alat kerja proyek
+  references/              aturan video, mesin Remotion, suara, revisi, racik gaya, resep tiap gaya
+  remotion-templates/      mesin Remotion: src/mesin, src/gaya/<gaya>/scene.ts, proyek/<video>/
+  scripts/mf.py            alat kerja proyek (baru, potret, kata, render, studio, cadangan)
+  legacy/                  mesin HTML lama (tidak dipakai skill)
 ```
 
 ## Lisensi

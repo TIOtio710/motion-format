@@ -67,9 +67,9 @@ Tokoh baru = entri baru di `TOKOH` (3 nada untuk kulit/rambut/baju/celemek/celan
 - **SFX pelan & jarang, satu bunyi per momen, di jeda VO:** "tok" pisau/benturan (cukup 2 dari 5 potongan), "ting" kilau saat lensa muncul, "boing" kecil untuk tanda "!", whoosh pendek untuk zoom kejut, pop untuk chip. Vol .3–.5. Potong SFX panjang agar tidak menimpa kata kunci.
 
 ## Cara membangun
-Mulai: `MF_PORT=<port> python3 scripts/mf.py baru <proyek> --dasar kartun-cel` → buka `<proyek>/index.html?debug=1`.
+Mulai: python3 scripts/mf.py baru <proyek> --dasar kartun-cel` → buka `mf.py studio <proyek>` (Remotion Studio, ada penggeser waktu).
 
-**Peta `scene.html`** (cari `== n.`):
+**Peta `scene.ts`** (cari `== n.`):
 1 PALET & TOKOH · 2 ALAT CEL (`cel`, `isi`, `kapsul`, `ik`) · 3 TOKOH (`tokoh`, `POSE`, `EKSPRESI`, `kunci`) · 4 MULUT (`bukaMulut`) · 5 KAMERA (`KAM`, `pasang`, `keLayar`) · 6 LATAR (luar jendela, dinding, meja) · **7 ALAT PERAGA TOPIK** (bawang, pisau, gas, lensa) · 8 EFEK ANIME · 9 BALON KATA · 10 SCENE (`T`, `kata`, urutan gambar).
 
 **Topik baru:** ganti bagian 7 (benda topik + isi lensa), `T` (detik kejadian), `KAM`, daftar `kunci()` pose/ekspresi di `frame`, `SCENE.kata`, teks `#judul`. Bagian 2–5 dan 8–9 biasanya tetap. Lokasi baru = ganti isi `luarJendela/dinding/meja` dengan bidang 3 nada tanpa garis.
@@ -101,25 +101,26 @@ Pose & ekspresi yang sudah tersedia:
 - **Ekspresi baru:** salin entri `EKSPRESI` lalu ubah angka (`buka` 0,4–1,3, `pejam` > .5 = mata "> <", `mataSenyum` > .5 = "^ ^", `alis`, `cemas`, `senyum` −1..1, `airmata`, `pipi`, `lx/ly` arah lirikan).
 - **Tokoh kedua (dialog):** tambah `TOKOH.B` (`potongan:'cepak'` untuk rambut pendek), gambar dengan `arah:-1`, simpan `ANK.B=tokoh(...)`, dan beri `s:'B'` pada kata-katanya → label nama, warna pita, dan ekor balon pindah otomatis.
 
-**Mulut dari suara (amplop).** Tanpa VO, mulut bergerak sinus sebanyak suku kata di `KATA` (cukup untuk pratinjau). Setelah VO jadi, buat `amplop.js` di folder proyek — jalankan sekali per file VO (satu baris dialog = satu file):
+**Mulut dari suara (amplop).** Tanpa VO, mulut bergerak sinus sebanyak suku kata di `KATA` (cukup untuk pratinjau). Setelah VO jadi, buat `amplop.json` di folder proyek (`remotion-templates/proyek/<proyek>/`) — jalankan sekali per file VO (satu baris dialog = satu file):
 ```bash
 python3 - <<'PY'
-import subprocess, array, json
+import subprocess, array, json, os
 SRC, MULAI, SIAPA = 'assets/audio/vo-01.mp3', 0.4, 'A'   # MULAI = 'at' file ini di SCENE.audio.vo
 raw = subprocess.check_output(['ffmpeg','-v','error','-i',SRC,'-ac','1','-ar','16000','-f','s16le','-'])
 x = array.array('h', raw); hop = 16000 // 30; nilai = []
 for i in range(0, len(x), hop):
     s = x[i:i+hop]; nilai.append(round(min(1, (sum(v*v for v in s) / max(1, len(s))) ** .5 / 32768 * 6.5), 3))
-open('amplop.js', 'a').write('window.AMPLOP=window.AMPLOP||{};(window.AMPLOP.%s=window.AMPLOP.%s||[]).push(%s);\n'
-                             % (SIAPA, SIAPA, json.dumps({'fps': 30, 'mulai': MULAI, 'nilai': nilai})))
+data = json.load(open('amplop.json')) if os.path.exists('amplop.json') else {}
+data.setdefault(SIAPA, []).append({'fps': 30, 'mulai': MULAI, 'nilai': nilai})
+json.dump(data, open('amplop.json', 'w'))
 PY
 ```
-Hapus `amplop.js` dulu bila membuat ulang. `scene.html` sudah memuatnya (`<script src="amplop.js" onerror=…>`). Waktu kata subtitle: `mf.py kata <proyek>` → `kata.js`, lalu koreksi manual kata yang meleset dan tambahkan `s:'B'` untuk tokoh kedua.
+Hapus `amplop.json` dulu bila membuat ulang. `scene.ts` memuatnya otomatis lewat `muat()` (tidak ada berkas = mulut sinus). Waktu kata subtitle: `mf.py kata <proyek>` → `kata.json`, lalu koreksi manual kata yang meleset dan tambahkan `s:'B'` untuk tokoh kedua.
 
 **Benda topik:** gambar dengan `isi(c,titik,P.warna3nada,5)` (bergaris) bila disentuh tokoh, atau `c.fill()` polos 3 lapis bila latar. Benda kecil yang penting (bawang, gelas, HP) ukurannya ≥ 1/4 lebar layar saat adegan dekat.
 
 ## Gambar uji adegan 1
-`MF_PORT=<port> python3 scripts/mf.py potret <proyek> --t 0.3,2.0,4.0` lalu buka `lembar.jpg`. Wajib terlihat sebelum lanjut ke suara:
+python3 scripts/mf.py potret <proyek> --t 0.3,2.0,4.0` lalu buka `lembar.jpg`. Wajib terlihat sebelum lanjut ke suara:
 - **0,3 dtk:** aksi dekat terbaca dalam sekejap (benda topik besar, ada gerak/benturan), judul tidak menutupi wajah, warna cerah jenuh.
 - **2,0 dtk:** wajah tokoh utuh dan ekspresinya terbaca di ukuran lembar kecil; balon kata di bawah tidak menutupi wajah/benda utama; ekor balon mengarah ke mulut; garis tinta ada di tokoh, tidak di latar.
 - **4,0 dtk:** zoom kejut — wajah ≥ 35 % lebar layar, garis fokus, tidak ada teks terpotong.
@@ -138,7 +139,7 @@ Sebelum render penuh, potret juga detik-detik peralihan (mis. tepat saat lensa/c
 - **Ekor balon panjang menusuk badan tokoh** → ekor ≤ 95 px; siapa yang bicara cukup ditunjukkan label nama.
 - **Dialog 2 suara lebih panjang dari perkiraan** → hitung ±13 huruf/dtk sebelum membuat suara.
 - **SFX menutupi kata penting** (pernah: bunyi tas menutupi "mi instan") → potong SFX jadi < 0,8 dtk, taruh di jeda, cek ulang dengan transkripsi.
-- **Baris VO terengah tidak terbaca transkripsi** → isi waktu kata baris itu manual di `kata.js`.
+- **Baris VO terengah tidak terbaca transkripsi** → isi waktu kata baris itu manual di `kata.json`.
 - **Musik menutupi kata pertama** → fade-in musik 1,5 dtk dari hening.
 - **Lensa error saat muncul** (radius elips negatif ketika skala kecil) → selalu `Math.max(1, r)` untuk radius yang dikurangi.
 - **Benda melingkar (ekor, kabel) menimpa kaki** → urutan gambar: belakang → depan, cek di potret saat pose ekstrem.

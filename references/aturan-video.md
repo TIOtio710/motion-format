@@ -54,11 +54,11 @@ sudah bergerak. Pertanyaan/kalimat pengait diucapkan di 0,3–2 detik.
 
 ## 5. Subtitle
 
-- Bawaan untuk 9:16: subtitle per kata (`SCENE.sub` + `kata.js`). Frasa 2–5 kata, kata muncul
+- Bawaan untuk 9:16: subtitle per kata (`SCENE.sub` + `kata.json`). Frasa 2–5 kata, kata muncul
   saat diucapkan, kata kunci warna aksen (`kunci:[...]`).
 - Posisi bawaan ±68% tinggi layar. Boleh dipindah ke ruang kosong dekat objek yang dibahas
   (`y:(t,frasa)=>({x,y})`), selama tetap di zona aman dan tidak menutup subjek.
-- Satu sumber kebenaran: subtitle dari `kata.js`, bukan diketik ulang di adegan.
+- Satu sumber kebenaran: subtitle dari `kata.json`, bukan diketik ulang di adegan.
 - Tanpa VO → tidak perlu subtitle; teks layar yang membawa cerita.
 
 ## 6. Warna & cahaya

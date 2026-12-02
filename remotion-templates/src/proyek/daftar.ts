@@ -3,7 +3,7 @@ import type {Gaya, Kata} from '../mesin';
 // @IMPOR-MULAI
 // @IMPOR-SELESAI
 
-export const PROYEK: {id: string; gaya: Gaya; kata: Kata[]}[] = [
+export const PROYEK: {id: string; gaya: Gaya; kata: Kata[]; kueri?: string}[] = [
   // @DAFTAR-MULAI
   // @DAFTAR-SELESAI
 ];

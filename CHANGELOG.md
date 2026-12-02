@@ -1,5 +1,18 @@
 # Riwayat perubahan — skill Motion Format
 
+## 2.1.0 · Desember 2026
+
+Alur Motion Format dipindah ke Remotion; tampilan 7 gaya tetap.
+
+**Diubah**
+- Mesin: pustaka `remotion-templates/src/mesin/` (matematika, label, subtitle, teks per kata, butiran) menggantikan `core.html`.
+- 7 gaya + 2 contoh dasar menjadi `remotion-templates/src/gaya/<id>/scene.ts` (kode gambar canvas/three.js utuh). Dicek per frame terhadap mesin HTML (`scripts/bandingkan.py`, PSNR 36–52 dB).
+- `scripts/mf.py`: `baru`, `potret`, `kata` (→ `kata.json`), `render`, `studio`; `cadangan/riwayat/pulihkan` tetap. Audio tetap dicampur ffmpeg (ducking, loop, loudness ±-15 LUFS).
+- `references/mesin.md` → `references/mesin-remotion.md`; semua resep gaya memakai `scene.ts`.
+
+**Dipertahankan**
+- Mesin HTML lama: `legacy/` (tidak lagi dipakai skill).
+
 ## 2.0.0 · November 2026
 
 Ditulis ulang dari nol dengan alur kerja dan gaya Motion Format.
