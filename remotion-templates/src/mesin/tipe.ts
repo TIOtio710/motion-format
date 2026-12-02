@@ -30,7 +30,7 @@ export type SceneDef = {
 };
 
 export type Gaya = {
-  id: string; judul: string; rasio: Rasio;
+  id: string; judul: string; rasio: Rasio; dur: number;
   fontUrls: string[]; css: string; body: string;
   buat: (m: Mesin, opsi?: {varian?: string}) => SceneDef;
 };
