@@ -10,7 +10,7 @@ import argparse, pathlib, re, subprocess, sys, tempfile
 
 AKAR = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(AKAR / 'scripts'))
-import mf  # noqa: E402
+import mf_html as mf  # noqa: E402
 
 FPS = 30
 DASAR = {'dasar-2d': '2d', 'dasar-3d': '3d'}   # id Remotion -> --dasar mf.py

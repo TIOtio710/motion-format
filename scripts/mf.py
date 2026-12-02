@@ -1,55 +1,29 @@
 #!/usr/bin/env python3
-"""Motion Format · alat kerja proyek video (satu file, tanpa Node, tanpa pip).
+"""Motion Format · alat kerja proyek video (Remotion). Satu file, tanpa pip.
 
-Butuh: Python 3.8+, Google Chrome (atau Edge/Chromium/Brave), dan ffmpeg (untuk lembar cek & MP4).
+Butuh: Python 3.8+, Node 18+ (npm install di remotion-templates/), Chrome/Brave/Edge, dan ffmpeg.
 
-  python3 mf.py baru <proyek> [--rasio 9:16|16:9|1:1] [--dasar 2d|3d|<id-gaya>] [--judul "..."]
-  python3 mf.py rakit <proyek>                    scene.html + mesin -> index.html
-  python3 mf.py potret <proyek> [--t 0.3,1.5,4] [--n 9] [--q v=noir]   foto beberapa detik + lembar.jpg + cek error
-  python3 mf.py kata <proyek>                     waktu tiap kata VO -> kata.js (untuk subtitle)
+  python3 mf.py baru <proyek> [--rasio 9:16|16:9|1:1|4:5] [--dasar <id-gaya>|2d|3d] [--judul "..."] [--kueri "v=noir"]
+  python3 mf.py potret <proyek> [--t 0.3,1.5,4] [--n 9]      foto beberapa detik + lembar.jpg + cek error
+  python3 mf.py kata <proyek>                                waktu tiap kata VO -> kata.json (untuk subtitle)
   python3 mf.py render <proyek> [--sampai 8] [--fps 30] [--tanpa-audio] [--out nama.mp4]
-  python3 mf.py cadangan <proyek> ["catatan"]     simpan versi sekarang ke .riwayat/
-  python3 mf.py riwayat <proyek>                  daftar versi tersimpan
-  python3 mf.py pulihkan <proyek> [nomor]         kembalikan versi (default: versi sebelum terakhir)
+  python3 mf.py cadangan <proyek> ["catatan"]   ·   riwayat <proyek>   ·   pulihkan <proyek> [nomor]
+  python3 mf.py studio <proyek>                              buka Remotion Studio untuk pratinjau
 
-Env opsional: CHROME=/path/chrome, FFMPEG=/path/ffmpeg, MF_PORT=9333.
+<proyek> = nama (folder remotion-templates/proyek/<nama>/) atau path folder proyek.
+Env opsional: CHROME=/path/chrome, FFMPEG=/path/ffmpeg, MF_RT=/path/remotion-templates.
 """
-import argparse, base64, datetime, json, os, pathlib, platform, re, shutil, socket, struct, subprocess, sys, tempfile, time, urllib.request
+import argparse, datetime, json, os, pathlib, re, shutil, subprocess, sys, tempfile, unicodedata
 
 SKILL = pathlib.Path(__file__).resolve().parent.parent
-MESIN = SKILL / 'assets' / 'mesin'
-GAYA = SKILL / 'assets' / 'gaya'
-RASIO = {'9:16': (1080, 1920), '16:9': (1920, 1080), '1:1': (1080, 1080), '4:5': (1080, 1350)}
-PORT = int(os.environ.get('MF_PORT', '9333'))
+RT = pathlib.Path(os.environ.get('MF_RT') or SKILL / 'remotion-templates')
+PROYEK_DIR = RT / 'proyek'
+RASIO = ('9:16', '16:9', '1:1', '4:5')
+ALIAS_DASAR = {'2d': 'dasar-2d', '3d': 'dasar-3d'}
+FPS = 30
 
 
 # ---------------------------------------------------------------- alat bantu
-def cari_chrome():
-    env = os.environ.get('CHROME')
-    if env and os.path.exists(env):
-        return env
-    s = platform.system()
-    cands = []
-    if s == 'Darwin':
-        cands = ['/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
-                 '/Applications/Chromium.app/Contents/MacOS/Chromium',
-                 '/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge',
-                 '/Applications/Brave Browser.app/Contents/MacOS/Brave Browser']
-    elif s == 'Windows':
-        for base in [os.environ.get('PROGRAMFILES', r'C:\Program Files'), os.environ.get('PROGRAMFILES(X86)', r'C:\Program Files (x86)'),
-                     os.environ.get('LOCALAPPDATA', '')]:
-            cands += [os.path.join(base, r'Google\Chrome\Application\chrome.exe'),
-                      os.path.join(base, r'Microsoft\Edge\Application\msedge.exe')]
-    for c in cands:
-        if c and os.path.exists(c):
-            return c
-    for n in ['google-chrome', 'google-chrome-stable', 'chromium', 'chromium-browser', 'chrome', 'msedge']:
-        p = shutil.which(n)
-        if p:
-            return p
-    sys.exit('Chrome tidak ditemukan. Pasang Google Chrome, atau set env CHROME=/path/ke/chrome.')
-
-
 def cari_ffmpeg(wajib=True):
     env = os.environ.get('FFMPEG')
     if env and os.path.exists(env):
@@ -62,248 +36,135 @@ def cari_ffmpeg(wajib=True):
     return None
 
 
+def slug(nama):
+    s = unicodedata.normalize('NFKD', str(nama)).encode('ascii', 'ignore').decode().lower()
+    return re.sub(r'[^a-z0-9]+', '-', s).strip('-') or 'video'
+
+
 def proyek_dari(arg):
-    p = pathlib.Path(arg).expanduser().resolve()
-    if not p.is_dir():
-        sys.exit(f'Folder proyek tidak ada: {p}')
+    p = pathlib.Path(arg).expanduser()
+    if os.sep not in str(arg) and '/' not in str(arg):
+        p = PROYEK_DIR / slug(arg)
+    p = p.resolve()
+    if not (p / 'scene.ts').exists():
+        sys.exit(f'Proyek tidak ada: {p} (butuh scene.ts). Buat dulu: mf.py baru <nama> --dasar <gaya>')
     return p
 
 
-# ---------------------------------------------------------------- websocket CDP minimal
-class WS:
-    def __init__(self, url):
-        host, rest = url[len('ws://'):].split('/', 1)
-        h, p = host.split(':')
-        self.s = socket.create_connection((h, int(p)))
-        key = base64.b64encode(os.urandom(16)).decode()
-        self.s.sendall((f'GET /{rest} HTTP/1.1\r\nHost: {host}\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n'
-                        f'Sec-WebSocket-Key: {key}\r\nSec-WebSocket-Version: 13\r\n\r\n').encode())
-        buf = b''
-        while b'\r\n\r\n' not in buf:
-            buf += self.s.recv(4096)
-        self.buf = buf.split(b'\r\n\r\n', 1)[1]
-        self.id = 0
-
-    def _read(self, n):
-        while len(self.buf) < n:
-            chunk = self.s.recv(1 << 20)
-            if not chunk:
-                raise ConnectionError('koneksi ke Chrome terputus')
-            self.buf += chunk
-        d, self.buf = self.buf[:n], self.buf[n:]
-        return d
-
-    def send(self, text):
-        data = text.encode()
-        hdr = bytearray([0x81])
-        n = len(data)
-        if n < 126:
-            hdr.append(0x80 | n)
-        elif n < 65536:
-            hdr.append(0x80 | 126); hdr += struct.pack('>H', n)
-        else:
-            hdr.append(0x80 | 127); hdr += struct.pack('>Q', n)
-        mask = os.urandom(4)
-        self.s.sendall(bytes(hdr) + mask + bytes(b ^ mask[i % 4] for i, b in enumerate(data)))
-
-    def recv(self):
-        msg = b''
-        while True:
-            b1, b2 = self._read(2)
-            n = b2 & 0x7f
-            if n == 126:
-                n = struct.unpack('>H', self._read(2))[0]
-            elif n == 127:
-                n = struct.unpack('>Q', self._read(8))[0]
-            payload = self._read(n)
-            if (b1 & 0x0f) in (0x0, 0x1, 0x2):
-                msg += payload
-                if b1 & 0x80:
-                    return msg.decode()
-
-    def call(self, method, **params):
-        self.id += 1
-        mid = self.id
-        self.send(json.dumps({'id': mid, 'method': method, 'params': params}))
-        while True:
-            m = json.loads(self.recv())
-            if m.get('id') == mid:
-                if 'error' in m:
-                    raise RuntimeError(m['error'])
-                return m.get('result', {})
+def npx(*args, cwd=None, **kw):
+    return subprocess.run(['npx', *args], cwd=cwd or RT, **kw)
 
 
-class Halaman:
-    """Satu sesi Chrome headless yang membuka index.html proyek."""
-
-    def __init__(self, html, kueri=''):
-        self.prof = tempfile.mkdtemp(prefix='mf-chrome-')
-        self.proc = subprocess.Popen([cari_chrome(), '--headless=new', f'--remote-debugging-port={PORT}', f'--user-data-dir={self.prof}',
-                                      '--hide-scrollbars', '--force-device-scale-factor=1', '--allow-file-access-from-files',
-                                      '--autoplay-policy=no-user-gesture-required', '--mute-audio', '--enable-webgl',
-                                      '--ignore-gpu-blocklist', '--use-angle=default', 'about:blank'],
-                                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        try:
-            page = None
-            for _ in range(150):
-                try:
-                    tabs = json.load(urllib.request.urlopen(f'http://127.0.0.1:{PORT}/json'))
-                    page = next(t for t in tabs if t.get('type') == 'page')
-                    break
-                except Exception:
-                    time.sleep(.2)
-            if not page:
-                raise SystemExit(f'Chrome tidak merespons di port {PORT}. Tutup proses Chrome headless lain, atau set MF_PORT=9444.')
-            self.ws = WS(page['webSocketDebuggerUrl'])
-            self.ws.call('Page.enable')
-            self.ws.call('Runtime.enable')
-            self.ws.call('Emulation.setDeviceMetricsOverride', width=1080, height=1920, deviceScaleFactor=1, mobile=False)
-            self.ws.call('Page.navigate', url=pathlib.Path(html).resolve().as_uri() + '?clean=1' + ('&' + kueri if kueri else ''))
-            for n_ in range(900):
-                if n_ > 40 and n_ % 10 == 0 and self.js('(window.__errs||[]).length'):
-                    break                                   # ada error JS: jangan menunggu 90 dtk
-                if self.js('!!((window.MF||window.OPENER) && (window.MF||window.OPENER).ready && (!(window.MF||window.OPENER).clipsReady || (window.MF||window.OPENER).clipsReady()))'):
-                    break
-                time.sleep(.1)
-            else:
-                errs = self.js('JSON.stringify(window.__errs||[])') or '[]'
-                raise SystemExit('Halaman tidak pernah siap (window.MF.ready). Error di halaman: ' + errs)
-            self.js('window.__O = window.MF || window.OPENER; document.fonts.ready.then(()=>1)')
-            self.info = json.loads(self.js('JSON.stringify({d:__O.DURATION,w:__O.W||1920,h:__O.H||1080,a:window.AUDIO_PLAN||null})'))
-            self.W, self.H = int(self.info['w']), int(self.info['h'])
-            self.ws.call('Emulation.setDeviceMetricsOverride', width=self.W, height=self.H, deviceScaleFactor=1, mobile=False)
-            time.sleep(.5)
-        except BaseException:
-            self.tutup()
-            raise
-
-    def js(self, expr):
-        r = self.ws.call('Runtime.evaluate', expression=expr, awaitPromise=True, returnByValue=True)
-        if r.get('exceptionDetails'):
-            raise RuntimeError('error di halaman: ' + json.dumps(r['exceptionDetails'])[:500])
-        return r.get('result', {}).get('value')
-
-    def ke(self, t):
-        self.js('(async()=>{const O=window.__O;await (O.seekFrame?O.seekFrame(%.5f):O.seek(%.5f));await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));return 1})()' % (t, t))
-
-    def foto(self, kualitas=92):
-        shot = self.ws.call('Page.captureScreenshot', format='jpeg', quality=kualitas,
-                            clip={'x': 0, 'y': 0, 'width': self.W, 'height': self.H, 'scale': 1})
-        return base64.b64decode(shot['data'])
-
-    def errors(self):
-        return json.loads(self.js('JSON.stringify(window.__errs||[])') or '[]')
-
-    def tutup(self):
-        try:
-            self.proc.terminate()
-            self.proc.wait(timeout=5)
-        except Exception:
-            pass
-        shutil.rmtree(self.prof, ignore_errors=True)
+def baca_dur(p):
+    m = re.search(r'^\s*dur:\s*([0-9.]+)', (p / 'scene.ts').read_text(encoding='utf-8'), flags=re.M)
+    if not m:
+        sys.exit(f'{p}/scene.ts: tidak ada baris "dur: <detik>".')
+    return float(m.group(1))
 
 
-# ---------------------------------------------------------------- baru & rakit
+def kueri_proyek(p):
+    d = (RT / 'src' / 'proyek' / 'daftar.ts').read_text(encoding='utf-8')
+    m = re.search(rf"id: '{re.escape(p.name)}'[^}}]*kueri: '([^']*)'", d)
+    return m.group(1) if m else ''
+
+
+def rencana(p):
+    """{dur, fps, audio} dari komposisi (membangun scene sekali di Chrome)."""
+    r = subprocess.run(['node', 'scripts/rencana.mjs', p.name, str(p), kueri_proyek(p)], cwd=RT, capture_output=True, text=True)
+    if r.returncode:
+        sys.exit('gagal membaca rencana komposisi:\n' + r.stderr[-800:])
+    return json.loads(r.stdout)
+
+
+def galat_konsol(teks):
+    """Baris galat JS dari log verbose Remotion (abaikan noise Chrome)."""
+    return sorted({l.strip() for l in teks.splitlines() if l.startswith('[Tab') and re.search(r'\b\w*Error\b', l)})
+
+
+# ---------------------------------------------------------------- baru
 def cmd_baru(a):
-    p = pathlib.Path(a.proyek).expanduser().resolve()
-    if (p / 'scene.html').exists():
-        sys.exit(f'{p}/scene.html sudah ada. Pakai folder lain, atau hapus dulu bila memang mau mulai ulang.')
-    dasar = a.dasar
-    src = GAYA / dasar / 'scene.html' if (GAYA / dasar / 'scene.html').exists() else MESIN / f'contoh-{dasar}.html'
-    if not src.exists():
-        ada = sorted([d.name for d in GAYA.iterdir() if (d / 'scene.html').exists()]) if GAYA.exists() else []
-        sys.exit(f'Dasar "{dasar}" tidak ada. Pilihan: 2d, 3d, {", ".join(ada)}')
+    nama = slug(a.proyek)
+    p = PROYEK_DIR / nama
+    if (p / 'scene.ts').exists():
+        sys.exit(f'{p}/scene.ts sudah ada (proyek "{nama}" sudah ada). Pakai nama lain, atau hapus folder itu dulu.')
+    dasar = ALIAS_DASAR.get(a.dasar, a.dasar)
+    src = RT / 'src' / 'gaya' / dasar
+    if not (src / 'scene.ts').exists():
+        ada = sorted(d.name for d in (RT / 'src' / 'gaya').iterdir() if (d / 'scene.ts').exists())
+        sys.exit(f'Dasar "{a.dasar}" tidak ada. Pilihan: 2d, 3d, {", ".join(ada)}')
+    s = (src / 'scene.ts').read_text(encoding='utf-8')
+    s = re.sub(r'export const \w+: Gaya = \{', 'export const gaya: Gaya = {', s, count=1)
+    s = s.replace(f"id: '{dasar}'", f"id: '{nama}'", 1).replace("'../../mesin'", "'../../src/mesin'")
+    s = re.sub(r"rasio: '[0-9]+:[0-9]+'", f"rasio: '{a.rasio}'", s, count=1)
+    if a.judul:
+        s = re.sub(r"judul: '[^']*'|judul: \"[^\"]*\"", lambda m: "judul: " + json.dumps(a.judul, ensure_ascii=False), s, count=1)
     (p / 'assets' / 'audio').mkdir(parents=True, exist_ok=True)
     (p / 'assets' / 'gambar').mkdir(parents=True, exist_ok=True)
-    s = src.read_text(encoding='utf-8')
-    s = re.sub(r'<!--@RASIO [^>]*-->', f'<!--@RASIO {a.rasio}-->', s) if '<!--@RASIO' in s else f'<!--@RASIO {a.rasio}-->\n' + s
-    if a.judul:
-        s = re.sub(r'<!--@TITLE .*?-->', f'<!--@TITLE {a.judul}-->', s)
-    (p / 'scene.html').write_text(s, encoding='utf-8')
-    if src.parent != MESIN:                      # file pendamping gaya (mis. data peta) ikut disalin
-        for f in src.parent.iterdir():
-            if f.is_file() and f.name != 'scene.html' and not f.name.startswith('.'):
-                shutil.copy2(f, p / f.name)
+    (p / 'scene.ts').write_text(s, encoding='utf-8')
+    for f in src.iterdir():                      # berkas pendamping gaya (mis. data peta) ikut disalin
+        if f.is_file() and f.name != 'scene.ts' and not f.name.startswith('.'):
+            shutil.copy2(f, p / f.name)
+    (p / 'kata.json').write_text('[]\n', encoding='utf-8')
     if not (p / 'naskah.md').exists():
-        (p / 'naskah.md').write_text('# Naskah\n\n| # | Adegan (yang terlihat) | Kalimat VO | Durasi |\n|---|---|---|---|\n| 1 |  |  |  |\n',
-                                     encoding='utf-8')
-    rakit(p)
-    print(f'proyek dibuat: {p}\n  scene.html dari {src.relative_to(SKILL)} · rasio {a.rasio}\n  buka index.html di browser untuk melihat.')
+        (p / 'naskah.md').write_text('# Naskah\n\n| # | Adegan (yang terlihat) | Kalimat VO | Durasi |\n|---|---|---|---|\n| 1 |  |  |  |\n', encoding='utf-8')
+    daftar = RT / 'src' / 'proyek' / 'daftar.ts'
+    d = daftar.read_text(encoding='utf-8')
+    ident = nama.replace('-', '_')
+    d = d.replace('// @IMPOR-SELESAI', f"import {{gaya as g_{ident}}} from '../../proyek/{nama}/scene';\nimport k_{ident} from '../../proyek/{nama}/kata.json';\n// @IMPOR-SELESAI")
+    kueri = f", kueri: '{a.kueri}'" if a.kueri else ''
+    d = d.replace('  // @DAFTAR-SELESAI', f"  {{id: '{nama}', gaya: g_{ident}, kata: k_{ident}{kueri}}},\n  // @DAFTAR-SELESAI")
+    daftar.write_text(d, encoding='utf-8')
+    print(f'proyek dibuat: {p}\n  scene.ts dari gaya/{dasar} · rasio {a.rasio}\n  pratinjau: python3 scripts/mf.py studio {nama}')
 
 
-def rakit(p):
-    if not (p / 'scene.html').exists():
-        if (p / 'index.html').exists():
-            return p / 'index.html'          # proyek tanpa scene.html (mis. Paket Template): pakai index.html apa adanya
-        sys.exit(f'Tidak ada scene.html atau index.html di {p}')
-    src = (p / 'scene.html').read_text(encoding='utf-8')
-    for tanda in ['<!--@HEAD-->', '<!--@BODY-->', '<!--@SCRIPT-->']:
-        if tanda not in src:
-            sys.exit(f'scene.html tidak punya penanda {tanda}.')
-    m = re.search(r'<!--@TITLE (.*?)-->', src)
-    judul = m.group(1) if m else p.name
-    m = re.search(r'<!--@RASIO\s*([0-9]+:[0-9]+)\s*-->', src)
-    rasio = m.group(1) if m else '9:16'
-    if rasio not in RASIO:
-        sys.exit(f'Rasio {rasio} tidak dikenal. Pilihan: {", ".join(RASIO)}')
-    w, h = RASIO[rasio]
-    # potong di kemunculan PERTAMA tiap penanda, berurutan (penanda yang tertulis di dalam komentar kemudian tidak memotong)
-    i_h = src.index('<!--@HEAD-->'); i_b = src.index('<!--@BODY-->', i_h); i_s = src.index('<!--@SCRIPT-->', i_b)
-    head = src[i_h + len('<!--@HEAD-->'):i_b].strip()
-    body = src[i_b + len('<!--@BODY-->'):i_s].strip()
-    script = src[i_s + len('<!--@SCRIPT-->'):].strip()
-    core = (MESIN / 'core.html').read_text(encoding='utf-8')
-    out = (core.replace('{{TITLE}}', judul).replace('{{RASIO}}', rasio).replace('{{W}}', str(w)).replace('{{H}}', str(h))
-           .replace('{{HEAD}}', head).replace('{{BODY}}', body).replace('{{SCRIPT}}', script))
-    (p / 'index.html').write_text(out, encoding='utf-8')
-    return p / 'index.html'
-
-
-def cmd_rakit(a):
+def cmd_studio(a):
     p = proyek_dari(a.proyek)
-    print('dirakit ->', rakit(p))
+    npx('remotion', 'studio', 'src/index.ts', f'--public-dir={p}')
 
 
 # ---------------------------------------------------------------- potret & lembar cek
 def cmd_potret(a):
     p = proyek_dari(a.proyek)
-    html = rakit(p)
-    hal = Halaman(html, a.q)
-    try:
-        dur = float(hal.info['d'])
-        if a.t:
-            ts = [float(x) for x in a.t.split(',') if x.strip()]
-        else:
-            n = max(2, a.n)
-            ts = sorted(set([0.3, 1.5] + [round(dur * (i + .5) / n, 2) for i in range(n)]))
-        ts = [min(max(0, t), dur - .01) for t in ts]
-        out = p / '.potret'
-        shutil.rmtree(out, ignore_errors=True)
-        out.mkdir()
-        files = []
+    dur = baca_dur(p)
+    if a.t:
+        ts = [float(x) for x in a.t.split(',') if x.strip()]
+    else:
+        n = max(2, a.n)
+        ts = sorted(set([0.3, 1.5] + [round(dur * (i + .5) / n, 2) for i in range(n)]))
+    ts = [min(max(0, t), dur - 1 / FPS) for t in ts]
+    out = p / '.potret'
+    shutil.rmtree(out, ignore_errors=True)
+    out.mkdir()
+    kueri = kueri_proyek(p)
+    props = ['--props=' + json.dumps({'kueri': kueri})] if kueri else []
+    galat, files = [], []
+    with tempfile.TemporaryDirectory(prefix='mf-bundle-') as b:
+        r = npx('remotion', 'bundle', 'src/index.ts', f'--out-dir={b}', f'--public-dir={p}', capture_output=True, text=True)
+        if r.returncode:
+            sys.exit('bundle gagal:\n' + (r.stderr or r.stdout)[-1500:])
         for i, t in enumerate(ts):
-            hal.ke(t)
-            f = out / f'{i:02d}.jpg'   # urutan = daftar "detik" yang dicetak di bawah
-            f.write_bytes(hal.foto())
+            f = out / f'{i:02d}.jpg'
+            r = npx('remotion', 'still', b, p.name, str(f), f'--frame={round(t * FPS)}', '--image-format=jpeg', '--jpeg-quality=92', '--log=verbose',
+                    *props, capture_output=True, text=True)
+            galat += galat_konsol(r.stdout + r.stderr)
+            if r.returncode or not f.exists():
+                sys.exit(f'still gagal di detik {t:g}:\n' + (r.stderr or r.stdout)[-1500:])
             files.append(f)
-        errs = hal.errors()
-    finally:
-        hal.tutup()
+    galat = sorted(set(galat))
     ff = cari_ffmpeg(wajib=False)
     lembar = p / 'lembar.jpg'
     if ff:
-        kol = 4 if hal.H > hal.W else 3
+        kol = 4
         bar = -(-len(files) // kol)
-        lw = 270 if hal.H > hal.W else 480
         lembar.unlink(missing_ok=True)
         subprocess.run([ff, '-y', '-loglevel', 'error', '-framerate', '1', '-i', str(out / '%02d.jpg'),
-                        '-vf', f'scale={lw}:-2,tile={kol}x{bar}:padding=6:color=0x222222', '-frames:v', '1', str(lembar)], check=False)
-    print(f'durasi {dur:.2f} dtk · {hal.W}×{hal.H} · {len(files)} potret di {out}')
+                        '-vf', f'scale=270:-2,tile={kol}x{bar}:padding=6:color=0x222222', '-frames:v', '1', str(lembar)], check=False)
+    print(f'durasi {dur:.2f} dtk · {len(files)} potret di {out}')
     print('detik:', ', '.join(f'{t:g}' for t in ts))
     if lembar.exists():
         print('lembar cek ->', lembar)
-    print('error halaman:', 'tidak ada' if not errs else '\n  ' + '\n  '.join(errs))
-    if errs:
+    print('error halaman:', 'tidak ada' if not galat else '\n  ' + '\n  '.join(galat))
+    if galat:
         sys.exit(1)
 
 
@@ -346,15 +207,10 @@ def bobot(w):
 def cmd_kata(a):
     p = proyek_dari(a.proyek)
     ff = cari_ffmpeg()
-    html = rakit(p)
-    hal = Halaman(html)
-    try:
-        plan = hal.info.get('a') or {}
-    finally:
-        hal.tutup()
+    plan = rencana(p)['audio'] or {}
     vo = plan.get('vo') or []
     if not vo:
-        sys.exit('AUDIO_PLAN.vo kosong. Isi SCENE.audio.vo dengan {src, at, teks} dulu.')
+        sys.exit('audio.vo kosong. Isi `audio: {vo: [...]}` di scene.ts dengan {src, at, teks} dulu.')
     semua = []
     for v in vo:
         teks = (v.get('teks') or '').strip()
@@ -399,9 +255,10 @@ def cmd_kata(a):
                 acc += bt[i]
                 t1 = a0 + acc / jb * (b0 - a0)
                 semua.append({'w': kata[i], 't0': round(at + t0, 3), 't1': round(at + t1 - 0.001, 3)})
-    (p / 'kata.js').write_text('/* dibuat mf.py kata: perkiraan waktu kata VO (±0,15 dtk). Boleh dikoreksi manual. */\nwindow.KATA=' +
-                               json.dumps(semua, ensure_ascii=False) + ';\n', encoding='utf-8')
-    print(f'{len(semua)} kata -> {p / "kata.js"}  (perkiraan dari durasi & jeda suara; cek dengan potret di detik kata kunci)')
+    (p / 'kata.json').write_text(json.dumps(semua, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
+    print(f'{len(semua)} kata -> {p / "kata.json"}  (perkiraan dari durasi & jeda suara; cek dengan potret di detik kata kunci)')
+
+
 
 
 # ---------------------------------------------------------------- render MP4
@@ -461,36 +318,30 @@ def campur_audio(p, plan, dur, out_m4a, ff):
 def cmd_render(a):
     p = proyek_dari(a.proyek)
     ff = cari_ffmpeg()
-    html = rakit(p)
+    rc = rencana(p)
+    dur = rc['dur']
+    if a.sampai:
+        dur = min(dur, a.sampai)
+    n = int(round(dur * a.fps))
     nama = a.out or (p.name + ('-cek' if a.sampai else '') + '.mp4')
     out = pathlib.Path(nama) if os.path.isabs(nama) else p / nama
     sunyi, mix = p / '.video-sunyi.mp4', p / '.mix.m4a'
-    hal = Halaman(html, a.q)
-    try:
-        dur = float(hal.info['d'])
-        if a.sampai:
-            dur = min(dur, a.sampai)
-        n = int(round(dur * a.fps))
-        print(f'[1/3] render {n} frame · {hal.W}×{hal.H} · {a.fps} fps · {dur:.1f} detik')
-        enc = subprocess.Popen([ff, '-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', str(a.fps), '-c:v', 'mjpeg', '-i', '-',
-                                '-c:v', 'libx264', '-preset', 'medium', '-crf', '18', '-pix_fmt', 'yuv420p', '-movflags', '+faststart',
-                                str(sunyi)], stdin=subprocess.PIPE)
-        t0 = time.time()
-        for i in range(n):
-            hal.ke(i / a.fps)
-            enc.stdin.write(hal.foto(95))
-            if i and i % (a.fps * 5) == 0:
-                el = time.time() - t0
-                print(f'   {i}/{n} frame · sisa ± {el / i * (n - i):.0f} detik', flush=True)
-        enc.stdin.close()
-        enc.wait()
-        errs = hal.errors()
-        plan = hal.info.get('a')
-    finally:
-        hal.tutup()
-    if errs:
-        print('   ! error halaman selama render:', '; '.join(errs[:5]))
+    cmd = ['remotion', 'render', 'src/index.ts', p.name, str(sunyi), f'--public-dir={p}', '--codec=h264', '--crf=18', '--muted',
+           f'--frames=0-{n - 1}', '--log=verbose']
+    kueri = kueri_proyek(p)
+    if kueri:
+        cmd.append('--props=' + json.dumps({'kueri': kueri}))
+    if 'THREE.' in (p / 'scene.ts').read_text(encoding='utf-8'):
+        cmd.append('--concurrency=1')                       # WebGL: satu tab, hindari rebutan GPU
+    print(f'[1/3] render {n} frame · {dur:.1f} detik')
+    r = npx(*cmd, capture_output=True, text=True)
+    if r.returncode or not sunyi.exists():
+        sys.exit('render gagal:\n' + (r.stderr or r.stdout)[-1500:])
+    galat = galat_konsol(r.stdout + r.stderr)
+    if galat:
+        print('   ! error halaman selama render:', '; '.join(galat[:5]))
     print('[2/3] campur audio')
+    plan = rc.get('audio')
     ada = bool(plan) and not a.tanpa_audio and campur_audio(p, plan, dur, mix, ff)
     if not ada:
         print('   (tanpa audio)')
@@ -506,7 +357,7 @@ def cmd_render(a):
 
 
 # ---------------------------------------------------------------- cadangan / riwayat / pulihkan
-SIMPAN = ['scene.html', 'naskah.md', 'kata.js', 'gaya.md']
+SIMPAN = ['scene.ts', 'naskah.md', 'kata.json', 'gaya.md']
 
 
 def _versi(p):
@@ -558,23 +409,22 @@ def cmd_pulihkan(a):
     if (pilih / 'audio').exists():
         shutil.rmtree(p / 'assets' / 'audio', ignore_errors=True)
         shutil.copytree(pilih / 'audio', p / 'assets' / 'audio')
-    rakit(p)
     print(f'dipulihkan ke versi {int(pilih.name.split("_")[0])}.')
 
 
 # ---------------------------------------------------------------- main
 def main():
-    ap = argparse.ArgumentParser(description='Motion Format · alat kerja proyek video')
+    ap = argparse.ArgumentParser(description='Motion Format · alat kerja proyek video (Remotion)')
     sp = ap.add_subparsers(dest='cmd', required=True)
     b = sp.add_parser('baru'); b.add_argument('proyek'); b.add_argument('--rasio', default='9:16', choices=list(RASIO))
-    b.add_argument('--dasar', default='2d'); b.add_argument('--judul', default=''); b.set_defaults(f=cmd_baru)
-    r = sp.add_parser('rakit'); r.add_argument('proyek'); r.set_defaults(f=cmd_rakit)
+    b.add_argument('--dasar', default='2d'); b.add_argument('--judul', default=''); b.add_argument('--kueri', default='', help='mis. v=noir untuk dunia-2d')
+    b.set_defaults(f=cmd_baru)
+    st = sp.add_parser('studio'); st.add_argument('proyek'); st.set_defaults(f=cmd_studio)
     po = sp.add_parser('potret'); po.add_argument('proyek'); po.add_argument('--t', default=''); po.add_argument('--n', type=int, default=9)
-    po.add_argument('--q', default='', help='tambahan alamat, mis. v=noir')
     po.set_defaults(f=cmd_potret)
     k = sp.add_parser('kata'); k.add_argument('proyek'); k.set_defaults(f=cmd_kata)
-    re_ = sp.add_parser('render'); re_.add_argument('proyek'); re_.add_argument('--fps', type=int, default=30)
-    re_.add_argument('--sampai', type=float, default=0); re_.add_argument('--out', default=''); re_.add_argument('--tanpa-audio', action='store_true'); re_.add_argument('--q', default='')
+    re_ = sp.add_parser('render'); re_.add_argument('proyek'); re_.add_argument('--fps', type=int, default=FPS)
+    re_.add_argument('--sampai', type=float, default=0); re_.add_argument('--out', default=''); re_.add_argument('--tanpa-audio', action='store_true')
     re_.set_defaults(f=cmd_render)
     c = sp.add_parser('cadangan'); c.add_argument('proyek'); c.add_argument('catatan', nargs='?', default=''); c.set_defaults(f=cmd_cadangan)
     rw = sp.add_parser('riwayat'); rw.add_argument('proyek'); rw.set_defaults(f=cmd_riwayat)
